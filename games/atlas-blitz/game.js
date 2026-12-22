@@ -83,7 +83,7 @@ setPage({
   subtitle:'Find the place. Read the map. Trust your sense of direction.',
   mount(api){
     const stage=api.stage;
-    let questions=[],index=0,score=0,locked=false,answered=[],mapDoc=null,mapRegions=[];
+    let questions=[],index=0,score=0,locked=false,answered=[],mapDoc=null,mapRegions=[],selectedCode=null;
 
     function start(){
       const unique=[];
@@ -124,7 +124,7 @@ setPage({
                 <button class="button secondary" id="atlas-region-submit" type="button">SELECT ↗</button>
               </div>
             </div>
-            <div class="atlas-map-legend"><span><i class="legend-region"></i> REGION</span><span><i class="legend-hover"></i> HOVER / FOCUS</span><span><i class="legend-answer"></i> CORRECT ANSWER</span></div>
+            <div class="atlas-map-legend"><span><i class="legend-region"></i> REGION</span><span><i class="legend-hover"></i> HOVER / FOCUS</span><span><i class="legend-picked"></i> YOUR PICK</span><span><i class="legend-answer"></i> CORRECT ANSWER</span></div>
           </section>
           <aside class="atlas-side">
             <div class="eyebrow">MAP CHALLENGE / ${String(index+1).padStart(2,'0')}</div>
@@ -227,10 +227,19 @@ setPage({
         region.classList.remove('is-correct','is-selected','is-muted');
         region.setAttribute('aria-disabled',locked?'true':'false');
       });
+      if(locked&&questions[index]){
+        const targetCode=questions[index].target;
+        mapRegions.forEach(region=>{
+          if(region.dataset.code===targetCode) region.classList.add('is-correct');
+          else region.classList.add('is-muted');
+          if(region.dataset.code===selectedCode&&selectedCode!==targetCode) region.classList.add('is-selected');
+        });
+      }
     }
 
     function updateQuestion(){
       locked=false;
+      selectedCode=null;
       updateMapState();
       const q=questions[index];
       stage.querySelector('#atlas-category').textContent=q.category;
@@ -249,6 +258,7 @@ setPage({
       const q=questions[index];
       if(!q||!BY_CODE[code]) return;
       locked=true;
+      selectedCode=code;
       const correct=code===q.target;
       const target=BY_CODE[q.target];
       const selected=BY_CODE[code];

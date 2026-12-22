@@ -22,6 +22,7 @@
 .atlas-map-legend span{display:flex;align-items:center;gap:6px}
 .atlas-map-legend i{width:8px;height:8px;display:inline-block;border:1px solid #819487;background:#f4f1e7}
 .atlas-map-legend .legend-hover{background:#e9bf78;border-color:#9b6b3b}
+.atlas-map-legend .legend-picked{background:#d95d39;border-color:#9f422c}
 .atlas-map-legend .legend-answer{background:#5f866e;border-color:#345b46}
 .atlas-side{background:#17272a;color:#f0eee5;padding:20px;align-self:stretch;display:flex;flex-direction:column}
 .atlas-side .eyebrow{color:#e2a36a}
