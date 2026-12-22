@@ -1,5 +1,7 @@
 # Open Arcade — Founding Five
 
+**Current release:** `0.0.0.2` — Polish & Stability. See [CHANGELOG.md](CHANGELOG.md) for the release history.
+
 Open Arcade is a small independent browser-game collection: one central launcher plus five separately addressable games. Each title can be launched inside the collection or opened directly at its own permanent page. Every game has a “back to arcade” link.
 
 ## The first five originals
@@ -17,7 +19,7 @@ Open Arcade is a small independent browser-game collection: one central launcher
 This is a static website. It does not need a Worker, Durable Object, database, API, server-side account system or build step. The game code runs in the visitor's browser.
 
 - **Hosting:** GitHub Pages (or any static host).
-- **Persistence:** browser `localStorage`, namespaced by game. Scores and personal bests stay on the current browser/device.
+- **Persistence:** browser `localStorage`, namespaced by game. Scores and personal bests stay on the current browser/device. The game frame reports when browser storage is unavailable.
 - **Sharing:** share links for X and Reddit, native device sharing where supported, copyable result text and downloadable score-card images generated with Canvas.
 - **Offline:** a service worker caches the launcher, shared code, game pages and Atlas map asset after the first successful visit. Google Fonts are optional; local system fallbacks are provided.
 

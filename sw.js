@@ -1,4 +1,4 @@
-const CACHE = 'open-arcade-shell-v3';
+const CACHE = 'open-arcade-shell-v4';
 const FILES = [
   './','./index.html','./manifest.webmanifest','./assets/arcade-mark.svg','./assets/launcher.css','./assets/launcher.js','./assets/maps/india-states.svg',
   './shared/core.css','./shared/core.js',

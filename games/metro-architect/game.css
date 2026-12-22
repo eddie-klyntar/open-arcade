@@ -26,7 +26,7 @@
 .city-park path{fill:none;stroke:#a8bea7;stroke-width:2}
 .city-park circle{fill:#9eb69a;opacity:.8}
 .route-casing{fill:none;stroke:#f9f4e9;stroke-width:15;stroke-linecap:round;stroke-linejoin:round;filter:url(#metro-track-shadow)}
-.built-route{fill:none;stroke:var(--line-color);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;filter:url(#metro-track-shadow)}
+.built-route{fill:none;stroke:var(--line-color);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;filter:url(#metro-track-shadow);pointer-events:none}
 .district-site{cursor:pointer;outline:none}
 .site-hit{fill:transparent;stroke:transparent;pointer-events:all}
 .site-halo{fill:#e9e7dc;stroke:#7e9383;stroke-width:1.4;stroke-dasharray:3 3;transition:fill .15s,stroke .15s,r .15s}
@@ -120,3 +120,62 @@
 .metro-results .button{font-size:8px;padding:12px 14px}
 @media(max-width:980px){.metro-layout{grid-template-columns:1fr}.metro-control-panel{display:grid;grid-template-columns:1fr 1fr;gap:0 17px}.metro-control-panel>.eyebrow,.metro-control-panel h3,.metro-control-panel>.metro-brief,.metro-budget-card,.metro-cost-list,.metro-live-stats,.metro-side-label,.metro-objectives,.metro-campaign-list,.metro-control-note{grid-column:span 2}.metro-live-stats{margin:11px 0}.metro-side-label{margin-top:13px}}
 @media(max-width:620px){.metro-builder{padding:10px}.metro-project-head h2{font-size:23px}.metro-project-head p{font-size:10px}.metro-map-toolbar{align-items:flex-start;flex-direction:column}.metro-mode-tabs{width:100%}.metro-mode-tabs button{flex:1;padding:9px 6px;font-size:7px}.metro-map-shell{overflow-x:auto;overscroll-behavior-x:contain}.metro-map-topline,.metro-city-map,.metro-map-legend{min-width:580px}.metro-city-map{width:580px}.metro-map-topline{font-size:6px}.metro-map-legend{font-size:6px}.metro-builder-actions{display:grid;grid-template-columns:1fr 1fr}.metro-builder-actions #run-simulation{grid-column:span 2;margin:0}.metro-line-heading{align-items:flex-start;flex-direction:column}.metro-line-chip span{font-size:7px}.metro-control-panel{display:block}.metro-live-stats{grid-template-columns:repeat(4,1fr)}.metro-results-head{flex-direction:column}.metro-results-grid{grid-template-columns:repeat(2,1fr)}.result-metric.featured{grid-column:span 2}.metro-results .button-row{display:grid}.metro-results .button{width:100%}}
+
+/* 0.0.0.2 construction-tool refinements */
+.metro-mode-tabs button{min-width:68px;transition:background .16s,color .16s,border-color .16s,transform .16s}
+.metro-mode-tabs button:active{transform:translateY(1px)}
+.metro-mode-tabs button[data-mode="move"].active{background:#bd9452;border-color:#bd9452;color:#182a2b}
+.metro-mode-tabs button[data-mode="remove"].active{background:#a44d3b;border-color:#a44d3b;color:#fff4ea}
+.metro-map-shell{overflow:hidden}
+.metro-city-map{animation:metro-map-arrive .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes metro-map-arrive{from{opacity:.55;transform:translateY(7px) scale(.995)}to{opacity:1;transform:translateY(0) scale(1)}}
+.route-hit-area{fill:none;stroke:transparent;stroke-width:25;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;cursor:pointer}
+.metro-city-map.mode-remove .route-hit-area{pointer-events:stroke}
+.metro-city-map.mode-remove .route-hit-area:hover{stroke:#d95d3940;stroke-width:31}
+.metro-city-map.mode-remove .route-segment{cursor:pointer}
+.metro-city-map.mode-move .district-site.is-open .site-halo{stroke:#bd9452;stroke-dasharray:2 2}
+.metro-city-map.mode-move .district-site.is-built .site-halo{stroke:#d95d39;stroke-width:2.4}
+.metro-city-map.mode-remove .district-site.is-built .site-halo{stroke:#b95c49;stroke-dasharray:2 2}
+.metro-city-map.mode-remove .district-site.is-built:hover .site-halo{fill:#f1d8d0;stroke:#a44d3b;stroke-width:3}
+.metro-line-list{align-items:stretch}
+.metro-line-item{display:flex;align-items:stretch;gap:3px;animation:metro-line-in .22s ease both}
+.metro-line-chip{min-width:0;transition:border-color .15s,background .15s,transform .15s}
+.metro-line-chip:hover{transform:translateY(-1px);border-color:#9caa9c}
+.metro-line-remove{width:25px;border:1px solid #d1ccbd;background:#f8f6ef;color:#a15c4a;font-size:16px;line-height:1;transition:background .15s,color .15s,border-color .15s}
+.metro-line-remove:hover:not(:disabled){background:#a44d3b;border-color:#a44d3b;color:#fff}
+.metro-line-remove:disabled{opacity:.25;cursor:not-allowed}
+@keyframes metro-line-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.metro-selected-card{margin:16px 0 4px;padding:13px;background:#24383a;border:1px solid #506159;border-left:3px solid #d9a36b;animation:metro-panel-in .2s ease both}
+.metro-selected-card h4{font:700 17px var(--display);margin:5px 0 6px;color:#f4efe4}
+.metro-selected-meta{display:flex;flex-wrap:wrap;gap:7px;color:#e3bd83;font:500 7px var(--mono);letter-spacing:.3px}
+.metro-selected-meta span+span:before{content:'·';margin-right:7px;color:#75867a}
+.metro-selected-card p{color:#bac6b9;font-size:9px;line-height:1.55;margin:9px 0 0}
+.metro-selected-actions{display:flex;gap:6px;margin-top:11px}
+.metro-selected-actions button{flex:1;border:1px solid #607268;background:transparent;color:#e8e7d9;padding:8px 6px;font:600 7px var(--mono);letter-spacing:.3px}
+.metro-selected-actions button:hover{border-color:#d6a36e;color:#f2c68d}
+.metro-selected-actions button+button{border-color:#9a6254;color:#e6b1a2}
+.metro-selected-actions button+button:hover{background:#a44d3b;border-color:#a44d3b;color:#fff}
+@keyframes metro-panel-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.metro-builder-message{transition:background .15s}
+.metro-builder-message:has(span:not(:empty)){animation:metro-panel-in .18s ease both}
+.metro-budget-card>b{transition:color .2s}
+.metro-objectives>div{transition:color .18s,transform .18s}
+.metro-objectives .complete{transform:translateX(2px)}
+.metro-results{animation:metro-panel-in .28s ease both}
+.metro-results-grid .result-metric{animation:metro-panel-in .3s ease both}
+.metro-results-grid .result-metric:nth-child(2){animation-delay:.035s}
+.metro-results-grid .result-metric:nth-child(3){animation-delay:.07s}
+.metro-results-grid .result-metric:nth-child(4){animation-delay:.105s}
+.metro-results-grid .result-metric:nth-child(5){animation-delay:.14s}
+.metro-results-grid .result-metric:nth-child(6){animation-delay:.175s}
+@media(max-width:620px){
+ .metro-map-shell{overflow-x:auto;overflow-y:hidden}
+ .metro-mode-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+ .metro-mode-tabs button{min-width:0;padding:9px 2px;font-size:6px;letter-spacing:0}
+ .metro-line-item{max-width:100%}
+ .metro-selected-actions button{font-size:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ .metro-city-map,.metro-line-item,.metro-selected-card,.metro-results,.metro-results-grid .result-metric{animation:none!important}
+ .metro-mode-tabs button,.metro-line-chip,.metro-budget-card>b,.metro-objectives>div{transition:none!important}
+}

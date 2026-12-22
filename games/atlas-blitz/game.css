@@ -44,3 +44,20 @@
 .atlas-compass{width:34px;height:34px;border:1px solid #52645c;border-radius:50%;display:grid;place-items:center;color:#e2a36a;font-size:18px}
 @media(max-width:900px){.atlas-layout{grid-template-columns:1fr}.atlas-side{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.atlas-side>.eyebrow,.atlas-side h2,.atlas-side>.atlas-instructions,.atlas-side-note{grid-column:span 2}.atlas-side h2{margin-bottom:8px}.clue-box{grid-column:span 2;margin-top:12px}.atlas-progress{grid-column:span 2}.atlas-controls{grid-column:span 2}.atlas-side-note{margin-top:16px;padding-top:12px;border-top:1px solid #40514c}.atlas-map-stage{min-height:520px}.india-map-object{height:520px}}
 @media(max-width:560px){.atlas-map-panel{padding:10px}.atlas-map-topline{align-items:flex-start;flex-direction:column;gap:7px}.atlas-map-topline strong{font-size:18px}.atlas-map-stage{min-height:405px}.india-map-object{height:405px}.atlas-map-caption{font-size:6px;left:7px;right:7px}.atlas-map-legend{gap:9px;font-size:6px}.atlas-picker-controls{align-items:stretch;flex-direction:column}.atlas-picker-controls .button{width:100%}.atlas-side{display:flex}.atlas-side-note{margin-top:18px}.atlas-side h2{font-size:23px}.clue-box b{font-size:16px}}
+
+/* Map and clue transitions */
+.atlas-map-stage{animation:atlas-map-arrive .42s cubic-bezier(.2,.8,.2,1) both}
+.india-map-object{animation:atlas-map-fade .5s ease .06s both}
+.atlas-map-readout{transition:color .16s,background .16s}
+.readout-dot{transition:transform .16s,box-shadow .16s}
+.atlas-map-readout:hover .readout-dot{transform:scale(1.22)}
+.clue-box{animation:atlas-card-arrive .24s ease both}
+.atlas-feedback{animation:atlas-card-arrive .2s ease both}
+.atlas-side-note{transition:transform .18s,color .18s}
+.atlas-side-note:hover{transform:translateX(3px);color:#e0bb8b}
+.atlas-compass{transition:transform .25s,border-color .25s}
+.atlas-side-note:hover .atlas-compass{transform:rotate(22deg);border-color:#e2a36a}
+@keyframes atlas-map-arrive{from{opacity:.6;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes atlas-map-fade{from{opacity:0}to{opacity:1}}
+@keyframes atlas-card-arrive{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.atlas-map-stage,.india-map-object,.clue-box,.atlas-feedback{animation:none!important}.atlas-side-note,.atlas-compass,.atlas-map-readout,.readout-dot{transition:none!important}}

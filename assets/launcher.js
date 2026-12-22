@@ -1,4 +1,4 @@
-import { getStats, formatNumber } from '../shared/core.js';
+import { getStats, formatNumber, ARCADE_VERSION } from '../shared/core.js';
 const games = {
   chronology: { title: 'Chronology', path: 'games/chronology/' },
   'atlas-blitz': { title: 'Atlas Blitz', path: 'games/atlas-blitz/' },
@@ -6,6 +6,7 @@ const games = {
   'metro-architect': { title: 'Metro Architect', path: 'games/metro-architect/' },
   'empire-ledger': { title: 'Empire Ledger', path: 'games/empire-ledger/' }
 };
+document.querySelectorAll('[data-arcade-version]').forEach(node => { node.textContent = `v${ARCADE_VERSION}`; });
 const grid = document.querySelector('#game-grid');
 const search = document.querySelector('#game-search');
 let filter = 'all';

@@ -1,4 +1,4 @@
-import { setPage, button, shuffle, esc } from '../../shared/core.js';
+import { setPage, shuffle, esc } from '../../shared/core.js';
 const EVENTS = [
   {y:1757,t:'Battle of Plassey',c:'The East India Company defeated the Nawab of Bengal.',g:'India'},
   {y:1776,t:'Declaration of Independence',c:'The thirteen American colonies declared independence from Britain.',g:'World'},
@@ -34,7 +34,6 @@ const EVENTS = [
 const TOTAL = 5, PER_ROUND = 4;
 setPage({slug:'chronology',title:'Chronology',eyebrow:'OPEN ARCADE ORIGINAL  /  01',subtitle:'History happened once. Can you put it back in the right order?',mount(api){
   const stage=api.stage; let round=0,score=0,events=[],locked=false,used=[];
-  const best=api.stats().best;
   function start(){round=0;score=0;used=[];nextRound();}
   function nextRound(){
     if(round>=TOTAL){finish();return;}
@@ -42,8 +41,35 @@ setPage({slug:'chronology',title:'Chronology',eyebrow:'OPEN ARCADE ORIGINAL  /  
     events=shuffle(pool).slice(0,PER_ROUND);used.push(...events.map(e=>e.y));events=shuffle(events);locked=false;render();
   }
   function render(){
-    stage.innerHTML=`<div class="chrono-layout"><section class="timeline-board"><div class="round-line"><span>ROUND ${round+1} / ${TOTAL}</span><div class="round-pips">${Array.from({length:TOTAL},(_,i)=>`<i class="${i<round?'done':i===round?'active':''}"></i>`).join('')}</div></div><h2 class="instruction">Put these events in order.</h2><p class="instruction-sub">Move each card until the timeline runs from earliest to latest. Years are revealed after you lock your answer.</p><div class="event-list">${events.map((e,i)=>`<article class="event-card" data-index="${i}"><span class="event-index">0${i+1}</span><div><div class="event-name">${esc(e.t)}</div><div class="event-context">${esc(e.g)} · ${esc(e.c)}</div></div><div class="event-controls"><button data-move="-1" data-index="${i}" aria-label="Move ${esc(e.t)} up" ${i===0||locked?'disabled':''}>↑</button><button data-move="1" data-index="${i}" aria-label="Move ${esc(e.t)} down" ${i===PER_ROUND-1||locked?'disabled':''}>↓</button></div></article>`).join('')}</div><div class="button-row"><button class="button" id="lock-order" ${locked?'disabled':''}>LOCK MY TIMELINE ↗</button><button class="button secondary" id="shuffle-order" ${locked?'disabled':''}>SHUFFLE AGAIN</button></div><div id="review"></div></section><aside class="chrono-side"><small>YOUR RUN</small><strong>${score}</strong><p>POINTS EARNED</p><div class="side-line"></div><small>PERSONAL BEST</small><strong>${api.fmt(best)}</strong><p>Best score saved on this device.</p><small>SCORING</small><p>25 points for each event in its exact position. A perfect round earns a 25-point bonus.</p></aside></div>`;
+    stage.innerHTML=`<div class="chrono-layout"><section class="timeline-board"><div class="round-line"><span>ROUND ${round+1} / ${TOTAL}</span><div class="round-pips">${Array.from({length:TOTAL},(_,i)=>`<i class="${i<round?'done':i===round?'active':''}"></i>`).join('')}</div></div><h2 class="instruction">Put these events in order.</h2><p class="instruction-sub">Drag cards into chronological order, or use the arrows for precise moves. Years are revealed after you lock your answer.</p><div class="event-list" aria-label="Events to arrange from earliest to latest">${events.map((e,i)=>`<article class="event-card" data-index="${i}" draggable="${locked?'false':'true'}" aria-roledescription="draggable event card"><span class="event-index">0${i+1}<i aria-hidden="true">⠿</i></span><div><div class="event-name">${esc(e.t)}</div><div class="event-context">${esc(e.g)} · ${esc(e.c)}</div></div><div class="event-controls"><button data-move="-1" data-index="${i}" aria-label="Move ${esc(e.t)} up" ${i===0||locked?'disabled':''}>↑</button><button data-move="1" data-index="${i}" aria-label="Move ${esc(e.t)} down" ${i===PER_ROUND-1||locked?'disabled':''}>↓</button></div></article>`).join('')}</div><div class="button-row"><button class="button" id="lock-order" ${locked?'disabled':''}>LOCK MY TIMELINE ↗</button><button class="button secondary" id="shuffle-order" ${locked?'disabled':''}>SHUFFLE AGAIN</button></div><div id="review" aria-live="polite"></div></section><aside class="chrono-side"><small>YOUR RUN</small><strong>${score}</strong><p>POINTS EARNED</p><div class="side-line"></div><small>PERSONAL BEST</small><strong>${api.fmt(api.stats().best)}</strong><p>Best score saved on this device.</p><small>SCORING</small><p>25 points for each event in its exact position. A perfect round earns a 25-point bonus.</p></aside></div>`;
     stage.querySelectorAll('[data-move]').forEach(btn=>btn.addEventListener('click',()=>move(Number(btn.dataset.index),Number(btn.dataset.move))));
+    stage.querySelectorAll('.event-card[draggable="true"]').forEach(card=>{
+      card.addEventListener('dragstart',event=>{
+        card.classList.add('is-dragging');
+        event.dataTransfer.effectAllowed='move';
+        event.dataTransfer.setData('text/plain',card.dataset.index);
+      });
+      card.addEventListener('dragover',event=>{
+        event.preventDefault();
+        event.dataTransfer.dropEffect='move';
+        card.classList.add('drop-target');
+      });
+      card.addEventListener('dragleave',()=>card.classList.remove('drop-target'));
+      card.addEventListener('drop',event=>{
+        event.preventDefault();
+        card.classList.remove('drop-target');
+        const from=Number(event.dataTransfer.getData('text/plain'));
+        const to=Number(card.dataset.index);
+        if(!Number.isInteger(from)||from<0||from>=events.length||from===to)return;
+        const [picked]=events.splice(from,1);
+        events.splice(to,0,picked);
+        render();
+      });
+      card.addEventListener('dragend',()=>{
+        card.classList.remove('is-dragging');
+        stage.querySelectorAll('.event-card').forEach(item=>item.classList.remove('drop-target'));
+      });
+    });
     stage.querySelector('#shuffle-order').addEventListener('click',()=>{events=shuffle(events);render();});
     stage.querySelector('#lock-order').addEventListener('click',check);
   }
@@ -52,6 +78,7 @@ setPage({slug:'chronology',title:'Chronology',eyebrow:'OPEN ARCADE ORIGINAL  /  
     if(locked)return;locked=true;
     const correct=[...events].sort((a,b)=>a.y-b.y);const points=events.reduce((sum,e,i)=>sum+(e.y===correct[i].y?25:0),0)+(pointsPerfect(events,correct)?25:0);score+=points;
     const exact=events.every((e,i)=>e.y===correct[i].y);
+    stage.querySelectorAll('.event-card').forEach(card=>card.draggable=false);
     stage.querySelectorAll('.event-controls button').forEach(b=>b.disabled=true);
     stage.querySelector('#lock-order').disabled=true;stage.querySelector('#shuffle-order').disabled=true;
     const review=stage.querySelector('#review');review.className='chrono-review';

@@ -3,6 +3,7 @@ import { setPage, esc, shuffle } from '../../shared/core.js';
 const COLORS=['#d95d39','#477b9a','#5c8667'];
 const STATION_COST=18;
 const LINE_COST=16;
+const MOVE_COST=10;
 const ROUTE_RATE=8;
 
 const PROJECTS=[
@@ -24,7 +25,7 @@ const siteById=(project,id)=>project.sites.find(site=>site[0]===id);
 const distance=(a,b)=>Math.hypot(a[2]-b[2],a[3]-b[3]);
 
 function freshNetwork(){
- return {stations:[],lines:[{id:'L1',name:'Red Line',color:COLORS[0],edges:[]}],activeLine:'L1',nextStation:1,simulation:null};
+ return {stations:[],lines:[{id:'L1',name:'Red Line',color:COLORS[0],edges:[]}],activeLine:'L1',nextStation:1,nextLine:2,moveFees:0,simulation:null};
 }
 function lineById(network,id){return network.lines.find(line=>line.id===id);}
 function connectedStationIds(network){
@@ -105,7 +106,9 @@ function cityMap(project,network,mode,selectedSite,firstConnection){
  const routes=network.lines.flatMap((line,index)=>line.edges.map(edge=>{
   const a=siteById(project,edge[0]),b=siteById(project,edge[1]);
   if(!a||!b)return '';
-  return `<path class="built-route" d="${routePath(a,b,(index-1)*11)}" stroke="${line.color}" style="--line-color:${line.color}"/>`;
+  const token=`${line.id}|${edge[0]}|${edge[1]}`;
+  const d=routePath(a,b,(index-1)*11);
+  return `<g class="route-segment"><path class="route-hit-area" d="${d}" data-route="${token}" role="button" tabindex="${mode==='remove'?0:-1}" aria-label="Remove ${esc(line.name)} connection between ${esc(a[1])} and ${esc(b[1])}"/><path class="built-route" d="${d}" stroke="${line.color}" style="--line-color:${line.color}"/></g>`;
  })).join('');
  const connections=network.lines.flatMap(line=>line.edges.map(edge=>{
   const a=siteById(project,edge[0]),b=siteById(project,edge[1]);
@@ -127,7 +130,7 @@ function cityMap(project,network,mode,selectedSite,firstConnection){
  }).join('');
  const selectedLine=lineById(network,network.activeLine);
  const compass='<g class="city-compass" transform="translate(842 82)"><circle r="19"/><path d="M0 -12L5 5L0 2L-5 5Z"/><text x="0" y="-25">N</text></g>';
- return `<svg class="metro-city-map" viewBox="0 0 900 600" role="group" aria-label="Interactive city plan showing districts, potential stations and railway connections">
+ return `<svg class="metro-city-map mode-${mode}" viewBox="0 0 900 600" role="group" aria-label="Interactive city plan showing districts, potential stations and railway connections">
   <defs>
    <pattern id="metro-map-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".75" fill="#c6c8bc"/></pattern>
    <filter id="metro-track-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#273b3b" flood-opacity=".18"/></filter>
@@ -158,14 +161,23 @@ setPage({
   let score=migrated?Number(raw.score)||0:0;
   let campaignRecorded=migrated&&Boolean(raw.campaignRecorded);
   let projects=migrated&&raw.projects&&typeof raw.projects==='object'?raw.projects:{};
-  let mode='station',message='Choose a district to build your first station.',selectedSite=null,firstConnection=null,undoStack=[];
+  let mode='station',message='Choose a district to build your first station.',selectedSite=null,firstConnection=null,moveFrom=null,undoStack=[];
   let network=loadProject(level);
   function freshProject(){return freshNetwork();}
   function loadProject(index){
    const key='project-'+index;
    const source=projects[key];
    if(!source)return freshProject();
-   return JSON.parse(JSON.stringify(source));
+   const copy=JSON.parse(JSON.stringify(source));
+   copy.stations=Array.isArray(copy.stations)?copy.stations:[];
+   copy.lines=Array.isArray(copy.lines)&&copy.lines.length?copy.lines:[{id:'L1',name:'Red Line',color:COLORS[0],edges:[]}];
+   const stationSequence=copy.stations.map(item=>Number(String(item.id||'').replace(/^S/,''))||0);
+   const lineSequence=copy.lines.map(item=>Number(String(item.id||'').replace(/^L/,''))||0);
+   copy.nextStation=Math.max(Number(copy.nextStation)||1,...stationSequence.map(value=>value+1));
+   copy.nextLine=Math.max(Number(copy.nextLine)||1,...lineSequence.map(value=>value+1));
+   copy.moveFees=Math.max(0,Number(copy.moveFees)||0);
+   if(!copy.lines.some(line=>line.id===copy.activeLine))copy.activeLine=copy.lines[0].id;
+   return copy;
   }
   function persist(){
    projects['project-'+level]=network;
@@ -176,14 +188,24 @@ setPage({
    if(undoStack.length>24)undoStack.shift();
   }
   function switchMode(next){
-   mode=next;firstConnection=null;selectedSite=null;
-   message=next==='station'?'Choose an open district to build a station.':next==='connect'?'Select two built stations to connect them on the active line.':'Select a district to inspect its population and service.';
+   mode=next;firstConnection=null;moveFrom=null;selectedSite=null;
+   const hints={
+    station:'BUILD: choose an open district to place a station.',
+    connect:'CONNECT: choose two built stations to join them on the active line.',
+    move:'MOVE: choose a station, then choose an unoccupied district as its new location.',
+    remove:'REMOVE: select a station, a railway segment or an extra line to remove it.',
+    inspect:'INSPECT: select any district to review its population and current service.'
+   };
+   message=hints[next]||hints.station;
    render();
   }
   function render(){
    const project=PROJECTS[level],metrics=networkMetrics(project,network);
    const active=lineById(network,network.activeLine)||network.lines[0];
    const available=project.budget-networkCost();
+   const selectedDistrict=selectedSite?siteById(project,selectedSite):null;
+   const selectedStation=selectedDistrict?network.stations.find(item=>item.site===selectedSite):null;
+   const selectedLines=selectedStation?network.lines.filter(line=>line.edges.some(edge=>edge.includes(selectedSite))):[];
    stage.innerHTML=`
     <div class="metro-layout">
      <section class="metro-builder">
@@ -192,10 +214,12 @@ setPage({
        <div class="metro-project-index"><b>0${level+1}</b><span>OF 05</span></div>
       </div>
       <div class="metro-map-toolbar">
-       <div class="metro-mode-tabs">
-        <button data-mode="station" class="${mode==='station'?'active':''}">＋ STATIONS</button>
-        <button data-mode="connect" class="${mode==='connect'?'active':''}">↗ CONNECT</button>
-        <button data-mode="inspect" class="${mode==='inspect'?'active':''}">ⓘ INSPECT</button>
+       <div class="metro-mode-tabs" role="group" aria-label="City construction tools">
+        <button data-mode="station" aria-pressed="${mode==='station'}" class="${mode==='station'?'active':''}" title="Build stations">＋ BUILD</button>
+        <button data-mode="connect" aria-pressed="${mode==='connect'}" class="${mode==='connect'?'active':''}" title="Connect two stations">↗ CONNECT</button>
+        <button data-mode="move" aria-pressed="${mode==='move'}" class="${mode==='move'?'active':''}" title="Relocate a station">⇄ MOVE</button>
+        <button data-mode="remove" aria-pressed="${mode==='remove'}" class="${mode==='remove'?'active':''}" title="Remove stations and track">− REMOVE</button>
+        <button data-mode="inspect" aria-pressed="${mode==='inspect'}" class="${mode==='inspect'?'active':''}" title="Inspect a district">ⓘ INSPECT</button>
        </div>
        <span class="metro-map-live"><i></i> CITY PLAN LIVE</span>
       </div>
@@ -208,7 +232,7 @@ setPage({
       <div class="metro-line-management">
        <div class="metro-line-heading"><span class="eyebrow">YOUR RAILWAY LINES</span><button id="new-line" ${network.lines.length>=3||available<LINE_COST?'disabled':''}>＋ NEW LINE · ${LINE_COST}</button></div>
        <div class="metro-line-list">
-        ${network.lines.map(line=>`<button data-line="${line.id}" class="metro-line-chip ${line.id===network.activeLine?'active':''}"><i style="--line-color:${line.color}"></i><span>${esc(line.name)}</span><small>${line.edges.length} LINKS</small></button>`).join('')}
+        ${network.lines.map(line=>`<div class="metro-line-item"><button data-line="${line.id}" class="metro-line-chip ${line.id===network.activeLine?'active':''}" aria-pressed="${line.id===network.activeLine}"><i style="--line-color:${line.color}"></i><span>${esc(line.name)}</span><small>${line.edges.length} LINKS</small></button><button class="metro-line-remove" data-remove-line="${line.id}" title="Remove ${esc(line.name)}" aria-label="Remove ${esc(line.name)}" ${network.lines.length<=1?'disabled':''}>×</button></div>`).join('')}
        </div>
       </div>
       <div class="metro-builder-actions">
@@ -222,8 +246,9 @@ setPage({
       <h3>${esc(project.city)}</h3>
       <p class="metro-brief">${esc(project.brief)}</p>
       <div class="metro-budget-card"><small>CONSTRUCTION BUDGET</small><b>${available.toLocaleString('en-IN')}</b><span>OF ${project.budget.toLocaleString('en-IN')} CREDITS REMAINING</span><div class="budget-bar"><i style="width:${Math.max(0,available/project.budget*100)}%"></i></div></div>
-      <div class="metro-cost-list"><span>STATION <b>${STATION_COST}</b></span><span>NEW LINE <b>${LINE_COST}</b></span><span>TRACK <b>8 / 80 MAP UNITS</b></span></div>
+      <div class="metro-cost-list"><span>STATION <b>${STATION_COST}</b></span><span>NEW LINE <b>${LINE_COST}</b></span><span>MOVE <b>${MOVE_COST}</b></span><span>TRACK <b>8 / 80 MAP UNITS</b></span></div>
       <div class="metro-live-stats"><div><small>STATIONS</small><b>${network.stations.length}</b></div><div><small>LINES</small><b>${network.lines.filter(line=>line.edges.length).length}</b></div><div><small>LINKS</small><b>${metrics.connections}</b></div><div><small>INTERCHANGES</small><b>${metrics.interchangeCount}</b></div></div>
+      ${selectedDistrict?`<section class="metro-selected-card"><div class="eyebrow">DISTRICT INSPECTION</div><h4>${esc(selectedDistrict[1])}</h4><div class="metro-selected-meta"><span>${selectedDistrict[4].toLocaleString('en-IN')} residents</span><span>${esc(selectedDistrict[5].toLowerCase())}</span></div><p>${selectedStation?'Station operational':'No station constructed here.'}${selectedStation&&selectedLines.length?` Served by ${selectedLines.map(line=>esc(line.name)).join(', ')}.`:''}</p>${selectedStation?`<div class="metro-selected-actions"><button id="move-selected">MOVE STATION · ${MOVE_COST}</button><button id="remove-selected">REMOVE STATION</button></div>`:''}</section>`:''}
       <div class="eyebrow metro-side-label">PROJECT OBJECTIVES</div>
       <div class="metro-objectives">
        <div class="${network.stations.length>=project.minStations?'complete':''}"><i>${network.stations.length>=project.minStations?'✓':'01'}</i><span>Build at least ${project.minStations} stations</span></div>
@@ -248,13 +273,18 @@ setPage({
     const a=siteById(project,edge[0]),b=siteById(project,edge[1]);
     return edgeSum+(a&&b?Math.ceil(distance(a,b)/80)*ROUTE_RATE:0);
    },0),0);
-   return stationCost+lineCost+trackCost;
+   return stationCost+lineCost+trackCost+(Math.max(0,Number(network.moveFees)||0)*MOVE_COST);
   }
   function bind(){
    stage.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>switchMode(button.dataset.mode)));
    stage.querySelectorAll('[data-line]').forEach(button=>button.addEventListener('click',()=>{
-    network.activeLine=button.dataset.line;firstConnection=null;message='Active line changed. Select stations to connect on this route.';persist();render();
+    network.activeLine=button.dataset.line;firstConnection=null;message=`Active line changed to ${lineById(network,network.activeLine)?.name||'selected line'}.`;persist();render();
    }));
+   stage.querySelectorAll('[data-remove-line]').forEach(button=>button.addEventListener('click',()=>removeLine(button.dataset.removeLine)));
+   stage.querySelectorAll('[data-route]').forEach(route=>{
+    route.addEventListener('click',()=>removeRoute(route.dataset.route));
+    route.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();removeRoute(route.dataset.route);}});
+   });
    stage.querySelectorAll('[data-site]').forEach(node=>{
     node.addEventListener('click',()=>handleSite(node.dataset.site));
     node.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();handleSite(node.dataset.site);}});
@@ -264,46 +294,123 @@ setPage({
    stage.querySelector('#reset-project').addEventListener('click',resetProject);
    stage.querySelector('#run-simulation').addEventListener('click',runSimulation);
    stage.querySelectorAll('[data-project]').forEach(button=>button.addEventListener('click',()=>changeProject(Number(button.dataset.project))));
+   stage.querySelector('#move-selected')?.addEventListener('click',startMoveSelected);
+   stage.querySelector('#remove-selected')?.addEventListener('click',()=>removeStation(selectedSite));
   }
   function handleSite(id){
    const project=PROJECTS[level],site=siteById(project,id);
    if(!site)return;
    const station=network.stations.find(item=>item.site===id);
    if(mode==='station'){
-    if(station){selectedSite=id;message=`${site[1]} station is already built. Switch to CONNECT to add it to a line.`;render();return;}
-    if(networkCost()+STATION_COST>project.budget){message='Budget exhausted. Reset the city or revise the network.';render();return;}
+    if(station){selectedSite=id;message=`${site[1]} already has a station. Inspect it, move it or connect it to a line.`;render();return;}
+    if(networkCost()+STATION_COST>project.budget){message='Budget exhausted. Remove or relocate infrastructure before building again.';render();return;}
     checkpoint();network.stations.push({id:`S${network.nextStation++}`,site:id});
-    selectedSite=id;message=`${site[1]} station built. Place another station or connect this one to the network.`;
+    selectedSite=id;message=`${site[1]} station commissioned. It is ready to join a line.`;
    }else if(mode==='connect'){
     if(!station){message='Build a station at this district before connecting it.';render();return;}
-    if(!firstConnection){firstConnection=id;selectedSite=id;message=`Origin selected: ${site[1]}. Now choose a different station to connect.`;}
+    if(!firstConnection){firstConnection=id;selectedSite=id;message=`Origin selected: ${site[1]}. Now choose a second station on ${lineById(network,network.activeLine)?.name||'the active line'}.`;}
     else{
      if(firstConnection===id){firstConnection=null;message='Connection cancelled. Select a different station as the origin.';render();return;}
      const line=lineById(network,network.activeLine);
      if(!line){message='Select a railway line first.';render();return;}
      const exists=line.edges.some(edge=>(edge[0]===firstConnection&&edge[1]===id)||(edge[1]===firstConnection&&edge[0]===id));
-     if(exists){firstConnection=id;message='Those two stations are already connected on this line. Choose another destination.';render();return;}
+     if(exists){firstConnection=id;selectedSite=id;message='Those two stations are already connected on this line. Choose another destination.';render();return;}
      const a=siteById(project,firstConnection),b=site;
      const cost=Math.ceil(distance(a,b)/80)*ROUTE_RATE;
-     if(networkCost()+cost>project.budget){message=`Not enough budget for this link (${cost} credits). Choose a closer station or reset the city.`;firstConnection=null;render();return;}
+     if(networkCost()+cost>project.budget){message=`Not enough budget for this link (${cost} credits). Choose a closer station or revise the network.`;firstConnection=null;render();return;}
      checkpoint();line.edges.push([firstConnection,id]);
      message=`${a[1]} ↔ ${b[1]} connected on the ${line.name}. Track cost: ${cost} credits.`;
      firstConnection=null;selectedSite=id;
     }
+   }else if(mode==='move'){
+    if(!moveFrom){
+     if(!station){message='Choose an existing station to begin relocating it.';render();return;}
+     moveFrom=id;selectedSite=id;message=`${site[1]} selected. Now choose an unoccupied district for the new station location.`;
+    }else if(id===moveFrom){
+     moveFrom=null;selectedSite=id;message='Station relocation cancelled.'; 
+    }else if(station){
+     selectedSite=id;message='That district already has a station. Choose an unoccupied destination.';
+    }else if(networkCost()+MOVE_COST>project.budget){
+     moveFrom=null;message='Not enough credits to relocate this station.'; 
+    }else{
+     const origin=siteById(project,moveFrom);
+     const previousId=moveFrom;
+     checkpoint();
+     const moving=network.stations.find(item=>item.site===previousId);
+     if(moving)moving.site=id;
+     network.lines.forEach(line=>line.edges=line.edges.map(edge=>edge.map(siteId=>siteId===previousId?id:siteId)));
+     network.moveFees=(Number(network.moveFees)||0)+1;
+     if(networkCost()>project.budget){
+      network=JSON.parse(undoStack.pop());
+      selectedSite=previousId;moveFrom=previousId;
+      message='That relocation would exceed the remaining construction budget. Choose another district.';
+      render();return;
+     }
+     message=`${origin[1]} station relocated to ${site[1]}. Existing line connections were preserved; relocation fee: ${MOVE_COST} credits.`;
+     selectedSite=id;moveFrom=null;
+    }
+   }else if(mode==='remove'){
+    if(station){removeStation(id);return;}
+    selectedSite=id;message='No station at this district. Switch to a route segment or built station to remove infrastructure.';render();return;
    }else{
     selectedSite=id;
-    message=`${site[1]} · ${site[4].toLocaleString('en-IN')} residents · ${site[5].toLowerCase()} district. ${station?'A station is operating here.':'No station has been built here yet.'}`;
+    const servedBy=station?network.lines.filter(line=>line.edges.some(edge=>edge.includes(id))).map(line=>line.name):[];
+    message=`${site[1]} · ${site[4].toLocaleString('en-IN')} residents · ${site[5].toLowerCase()} district. ${station?servedBy.length?`Station active on ${servedBy.join(', ')}.`:'Station built but not connected.':'No station has been built here yet.'}`;
    }
    persist();render();
+  }
+  function startMoveSelected(){
+   if(!selectedSite||!network.stations.some(item=>item.site===selectedSite))return;
+   mode='move';moveFrom=selectedSite;firstConnection=null;
+   message=`${siteById(PROJECTS[level],selectedSite)[1]} selected. Choose an unoccupied district as the new location.`;
+   render();
+  }
+  function removeStation(id){
+   const station=network.stations.find(item=>item.site===id);
+   if(!station)return;
+   const site=siteById(PROJECTS[level],id);
+   checkpoint();
+   network.stations=network.stations.filter(item=>item.site!==id);
+   network.lines.forEach(line=>line.edges=line.edges.filter(edge=>!edge.includes(id)));
+   if(firstConnection===id)firstConnection=null;
+   if(moveFrom===id)moveFrom=null;
+   selectedSite=null;
+   message=`${site?.[1]||'Station'} removed. All track segments connected to it were removed too.`;
+   persist();render();
+  }
+  function removeRoute(token){
+   if(mode!=='remove')return;
+   const [lineId,a,b]=token.split('|');
+   const line=lineById(network,lineId);
+   if(!line)return;
+   const edgeIndex=line.edges.findIndex(edge=>(edge[0]===a&&edge[1]===b)||(edge[0]===b&&edge[1]===a));
+   if(edgeIndex<0)return;
+   checkpoint();line.edges.splice(edgeIndex,1);
+   message=`${line.name} connection removed. Run the simulation again to review the revised network.`;
+   firstConnection=null;persist();render();
+  }
+  function removeLine(id){
+   if(network.lines.length<=1){message='Keep at least one railway line in the city plan.';render();return;}
+   const line=lineById(network,id);
+   if(!line)return;
+   checkpoint();
+   network.lines=network.lines.filter(item=>item.id!==id);
+   if(network.activeLine===id)network.activeLine=network.lines[0].id;
+   message=`${line.name} removed with its ${line.edges.length} track connections.`;
+   firstConnection=null;persist();render();
   }
   function createLine(){
    if(network.lines.length>=3)return;
    const project=PROJECTS[level];
    if(networkCost()+LINE_COST>project.budget){message='Not enough construction credits to open another line.';render();return;}
    checkpoint();
-   const index=network.lines.length,id=`L${index+1}`,names=['Red Line','Blue Line','Green Line'];
-   network.lines.push({id,name:names[index],color:COLORS[index],edges:[]});
-   network.activeLine=id;message=`${names[index]} opened. Select two stations to begin this route.`;
+   const palette=[{name:'Red Line',color:COLORS[0]},{name:'Blue Line',color:COLORS[1]},{name:'Green Line',color:COLORS[2]}];
+   const availableLine=palette.find(option=>!network.lines.some(line=>line.name===option.name));
+   if(!availableLine){message='All three line colours are already in use.';render();return;}
+   network.nextLine=Math.max(Number(network.nextLine)||1,...network.lines.map(line=>Number(String(line.id).replace(/^L/,''))+1));
+   const id=`L${network.nextLine++}`;
+   network.lines.push({id,name:availableLine.name,color:availableLine.color,edges:[]});
+   network.activeLine=id;message=`${availableLine.name} opened. Select two stations to begin this route.`;
    persist();render();
   }
   function undo(){
@@ -313,7 +420,7 @@ setPage({
   }
   function resetProject(){
    if(!confirm('Reset this city plan? All stations and track built in this project will be removed.'))return;
-   network=freshProject();undoStack=[];firstConnection=null;selectedSite=null;mode='station';message='City plan reset. Choose a district to begin building.';persist();render();
+   network=freshProject();undoStack=[];firstConnection=null;moveFrom=null;selectedSite=null;mode='station';message='City plan reset. Choose a district to begin building.';persist();render();
   }
   function runSimulation(){
    const project=PROJECTS[level],metrics=networkMetrics(project,network);
@@ -338,12 +445,12 @@ setPage({
      <div class="button-row"><button class="button" id="back-to-plan">RETURN TO CITY PLAN</button><button class="button secondary" id="next-project" ${!passed||level===PROJECTS.length-1?'disabled':''}>${level===PROJECTS.length-1?'CAMPAIGN COMPLETE':'NEXT CITY PROJECT ↗'}</button><button class="button secondary" id="share-network">SHARE NETWORK ↗</button></div>
     </section>`;
    stage.querySelector('#back-to-plan').addEventListener('click',()=>{network.simulation=null;mode='station';message='Revise your network or run the simulation again.';persist();render();});
-   stage.querySelector('#next-project').addEventListener('click',()=>{if(!passed||level===PROJECTS.length-1)return;level++;network=loadProject(level);undoStack=[];mode='station';message='New city project. Start planning your network.';persist();render();});
+   stage.querySelector('#next-project').addEventListener('click',()=>{if(!passed||level===PROJECTS.length-1)return;level++;network=loadProject(level);undoStack=[];firstConnection=null;moveFrom=null;selectedSite=null;mode='station';message='New city project. Start planning your network.';persist();render();});
    stage.querySelector('#share-network').addEventListener('click',()=>api.share({points:metrics.score,unit:'NETWORK POINTS',detail:`${metrics.coverage}% population coverage · ${metrics.connectedStations} connected stations`}));
   }
   function changeProject(index){
    if(index<0||index>=PROJECTS.length)return;
-   level=index;network=loadProject(level);undoStack=[];firstConnection=null;selectedSite=null;mode='station';message=`Project loaded: ${PROJECTS[level].name}. Continue building your network.`;persist();render();
+   level=index;network=loadProject(level);undoStack=[];firstConnection=null;moveFrom=null;selectedSite=null;mode='station';message=`Project loaded: ${PROJECTS[level].name}. Continue building your network.`;persist();render();
   }
   render();
  }

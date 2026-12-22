@@ -85,9 +85,74 @@ test('Atlas Blitz has at least one clue for every mapped state and Union Territo
   const questionEnd = source.indexOf('].map(([target,category,prompt,explain])', questionStart);
   assert.ok(regionStart >= 0 && regionEnd > regionStart);
   assert.ok(questionStart >= 0 && questionEnd > questionStart);
-  const regionCodes = [...source.slice(regionStart,regionEnd).matchAll(/^\\s*\\['([A-Z]{2})'/gm)].map(match=>match[1]);
-  const questionCodes = new Set([...source.slice(questionStart,questionEnd).matchAll(/^\\s*\\['([A-Z]{2})'/gm)].map(match=>match[1]));
+  const regionCodes = [...source.slice(regionStart,regionEnd).matchAll(/^\s*\['([A-Z]{2})'/gm)].map(match=>match[1]);
+  const questionCodes = new Set([...source.slice(questionStart,questionEnd).matchAll(/^\s*\['([A-Z]{2})'/gm)].map(match=>match[1]));
   assert.equal(regionCodes.length,36);
   assert.equal(questionCodes.size,36);
   assert.deepEqual(regionCodes.filter(code=>!questionCodes.has(code)),[]);
+});
+
+test('0.0.0.2 release is visible in the launcher and shared game frame', async () => {
+  const home = await readFile(join(root,'index.html'),'utf8');
+  const core = await readFile(join(root,'shared','core.js'),'utf8');
+  const changelog = await readFile(join(root,'CHANGELOG.md'),'utf8');
+  assert.match(core,/ARCADE_VERSION = '0\.0\.0\.2'/);
+  assert.match(core,/WHAT’S NEW/);
+  assert.match(home,/id="release-notes"/);
+  assert.match(home,/data-arcade-version/);
+  assert.match(changelog,/0\.0\.0\.1/);
+  assert.match(changelog,/0\.0\.0\.2/);
+});
+
+test('shared save status reports local-storage failures and respects reduced motion', async () => {
+  const core = await readFile(join(root,'shared','core.js'),'utf8');
+  const css = await readFile(join(root,'shared','core.css'),'utf8');
+  assert.match(core,/arcade:save-status/);
+  assert.match(core,/SAVE UNAVAILABLE/);
+  assert.match(css,/prefers-reduced-motion/);
+});
+
+test('Chronology supports drag ordering and retains precise move controls', async () => {
+  const source = await readFile(join(root,'games','chronology','game.js'),'utf8');
+  const css = await readFile(join(root,'games','chronology','game.css'),'utf8');
+  assert.match(source,/dragstart/);
+  assert.match(source,/dataTransfer\.setData/);
+  assert.match(source,/data-move/);
+  assert.match(source,/api\.stats\(\)\.best/);
+  assert.match(css,/\.event-card\.is-dragging/);
+});
+
+test('The Archive retains per-case records and records the completed campaign once', async () => {
+  const source = await readFile(join(root,'games','the-archive','game.js'),'utf8');
+  const css = await readFile(join(root,'games','the-archive','game.css'),'utf8');
+  assert.match(source,/caseScores/);
+  assert.match(source,/campaignRecorded/);
+  assert.match(source,/api\.record\(campaignBest/);
+  assert.match(css,/\.evidence-card:hover/);
+});
+
+test('Empire Ledger reports the resource changes caused by each turn', async () => {
+  const source = await readFile(join(root,'games','empire-ledger','game.js'),'utf8');
+  const css = await readFile(join(root,'games','empire-ledger','game.css'),'utf8');
+  assert.match(source,/const deltas=Object\.fromEntries/);
+  assert.match(source,/resource-delta/);
+  assert.match(css,/\.resource-delta/);
+});
+
+test('Metro Architect supports station relocation, station removal and route removal', async () => {
+  const source = await readFile(join(root,'games','metro-architect','game.js'),'utf8');
+  const css = await readFile(join(root,'games','metro-architect','game.css'),'utf8');
+  for (const token of ['function startMoveSelected','function removeStation','function removeRoute','MOVE_COST','data-route','data-remove-line']) {
+    assert.ok(source.includes(token), `Metro Architect missing ${token}`);
+  }
+  assert.match(source,/network\.moveFees/);
+  assert.match(css,/\.route-hit-area/);
+  assert.match(css,/\.metro-selected-card/);
+});
+
+test('Service worker cache is refreshed for the 0.0.0.2 assets', async () => {
+  const sw = await readFile(join(root,'sw.js'),'utf8');
+  assert.match(sw,/open-arcade-shell-v4/);
+  assert.ok(sw.includes('./games/metro-architect/game.js'));
+  assert.ok(sw.includes('./assets/launcher.js'));
 });

@@ -1,3 +1,5 @@
+export const ARCADE_VERSION = '0.0.0.2';
+export const RELEASE_NAME = 'Polish & Stability';
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -6,12 +8,24 @@ export const rand = (max) => Math.floor(Math.random() * max);
 
 const STORE_PREFIX = 'open-arcade:v1:';
 export function loadSave(slug, fallback = {}) {
-  try { return { ...fallback, ...JSON.parse(localStorage.getItem(STORE_PREFIX + slug) || '{}') }; }
-  catch { return { ...fallback }; }
+  try {
+    const raw = localStorage.getItem(STORE_PREFIX + slug);
+    const parsed = raw ? JSON.parse(raw) : {};
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { ...fallback };
+    return { ...fallback, ...parsed };
+  } catch {
+    return { ...fallback };
+  }
 }
 export function saveSave(slug, state) {
-  try { localStorage.setItem(STORE_PREFIX + slug, JSON.stringify(state)); return true; }
-  catch { return false; }
+  try {
+    localStorage.setItem(STORE_PREFIX + slug, JSON.stringify(state));
+    window.dispatchEvent(new CustomEvent('arcade:save-status', { detail: { slug, ok: true } }));
+    return true;
+  } catch {
+    window.dispatchEvent(new CustomEvent('arcade:save-status', { detail: { slug, ok: false } }));
+    return false;
+  }
 }
 export function recordResult(slug, points, extra = {}) {
   const state = loadSave(slug, { best: 0, plays: 0, total: 0, lastPlayed: null });
@@ -38,10 +52,20 @@ export function setPage({ slug, title, eyebrow = 'OPEN ARCADE ORIGINAL', subtitl
     </header>
     <main class="game-page">
       <div class="game-heading"><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div>
-      <div class="game-meta"><span class="save-indicator"><i></i> PROGRESS SAVED ON THIS DEVICE</span><span class="meta-best" id="meta-best">PERSONAL BEST · —</span></div>
+      <div class="game-meta"><span class="save-indicator" role="status"><i></i><span class="save-copy">LOCAL PROGRESS · THIS DEVICE</span></span><span class="meta-best" id="meta-best">PERSONAL BEST · —</span></div>
       <section id="game-stage" aria-live="polite"></section>
-      <footer class="game-footer"><span>AN OPEN ARCADE ORIGINAL</span><a href="../../index.html">DISCOVER MORE GAMES ↗</a></footer>
+      <footer class="game-footer"><span>OPEN ARCADE · v${ARCADE_VERSION}</span><a href="../../index.html#release-notes">WHAT’S NEW ↗</a><a href="../../index.html">DISCOVER MORE GAMES ↗</a></footer>
     </main>`;
+  const saveIndicator = $('.save-indicator');
+  const saveCopy = $('.save-copy');
+  const updateSaveStatus = ok => {
+    saveIndicator.classList.toggle('save-error', !ok);
+    saveIndicator.classList.toggle('save-ok', Boolean(ok));
+    saveCopy.textContent = ok ? 'PROGRESS SAVED ON THIS DEVICE' : 'SAVE UNAVAILABLE · CHECK BROWSER STORAGE';
+  };
+  window.addEventListener('arcade:save-status', event => {
+    if (event.detail?.slug === slug) updateSaveStatus(event.detail.ok);
+  });
   const stats = getStats(slug);
   $('#meta-best').textContent = `PERSONAL BEST · ${formatNumber(stats.best)}`;
   const api = {
