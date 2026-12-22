@@ -74,7 +74,7 @@ test('Metro Architect retains eight campaign projects and saves the builder netw
   assert.equal(projects,8);
   assert.match(source,/api\.getSave/);
   assert.match(source,/api\.setSave/);
-  assert.match(source,/campaignRecordedFor/);
+  assert.match(source,/campaignRecorded/);
 });
 
 test('Atlas Blitz has multiple clues for every region and three expedition modes', async () => {
