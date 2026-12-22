@@ -43,3 +43,23 @@ test('service worker precaches all five independent game pages', async () => {
   const sw = await readFile(join(root,'sw.js'),'utf8');
   for (const slug of games) assert.ok(sw.includes(`./games/${slug}/`), `offline cache missing ${slug}`);
 });
+
+test('Atlas Blitz uses a local 36-region India SVG map', async () => {
+  const page = await readFile(join(root,'games','atlas-blitz','index.html'),'utf8');
+  const map = await readFile(join(root,'assets','maps','india-states.svg'),'utf8');
+  const attribution = await readFile(join(root,'assets','maps','ATTRIBUTION.md'),'utf8');
+  assert.match(page,/india-states\.svg/);
+  assert.match(map,/data-feature-count="36"/);
+  assert.equal((map.match(/class="map-region"/g) || []).length,36);
+  assert.match(attribution,/MIT License/);
+});
+
+test('Metro Architect renders a city street map and rail route, not a numbered tile board', async () => {
+  const source = await readFile(join(root,'games','metro-architect','game.js'),'utf8');
+  const css = await readFile(join(root,'games','metro-architect','game.css'),'utf8');
+  assert.match(source,/metro-city-map/);
+  assert.match(source,/route-line/);
+  assert.match(source,/metro-intersection/);
+  assert.doesNotMatch(source,/metro-cell|metro-grid/);
+  assert.match(css,/\.metro-city-map/);
+});

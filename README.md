@@ -7,9 +7,9 @@ Open Arcade is a small independent browser-game collection: one central launcher
 | Game | Core mechanic | Direct page |
 |---|---|---|
 | Chronology | Reorder historical events into a timeline | `games/chronology/` |
-| Atlas Blitz | Identify Indian states and Union Territories from geography clues on a schematic tile atlas | `games/atlas-blitz/` |
+| Atlas Blitz | Identify Indian states and Union Territories on a clickable vector map of India | `games/atlas-blitz/` |
 | The Archive | Solve three evidence-led investigative case files | `games/the-archive/` |
-| Metro Architect | Connect required stations through five constrained railway grids | `games/metro-architect/` |
+| Metro Architect | Plan routes through five illustrated city street networks | `games/metro-architect/` |
 | Empire Ledger | Guide a civilisation through twelve years of resource and policy decisions | `games/empire-ledger/` |
 
 ## Hosting model
@@ -19,7 +19,7 @@ This is a static website. It does not need a Worker, Durable Object, database, A
 - **Hosting:** GitHub Pages (or any static host).
 - **Persistence:** browser `localStorage`, namespaced by game. Scores and personal bests stay on the current browser/device.
 - **Sharing:** share links for X and Reddit, native device sharing where supported, copyable result text and downloadable score-card images generated with Canvas.
-- **Offline:** a service worker caches the launcher, shared code and game pages after the first successful visit. Google Fonts are optional; local system fallbacks are provided.
+- **Offline:** a service worker caches the launcher, shared code, game pages and Atlas map asset after the first successful visit. Google Fonts are optional; local system fallbacks are provided.
 
 Shared results are self-reported: without a backend, there is no server-side verification or cross-device leaderboard. Clearing browser data also clears local progress. This is intentional for the first static release.
 
@@ -64,6 +64,10 @@ The individual pages include a permanent link to the launcher. The launcher can 
     ├── metro-architect/
     └── empire-ledger/
 ```
+
+## Map data attribution
+
+Atlas Blitz includes a local interactive SVG map with 36 state and Union Territory regions. Its geometry is derived from the MIT-licensed `datta07/INDIAN-SHAPEFILES` dataset through India Map Studio. The source revision, licence notice, geometry-vintage caveat and attribution are documented in `assets/maps/ATTRIBUTION.md`. The map is an illustrative gameplay asset, not a legal boundary reference.
 
 ## Development checks
 

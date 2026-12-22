@@ -1,6 +1,6 @@
-const CACHE = 'open-arcade-shell-v1';
+const CACHE = 'open-arcade-shell-v2';
 const FILES = [
-  './','./index.html','./manifest.webmanifest','./assets/arcade-mark.svg','./assets/launcher.css','./assets/launcher.js',
+  './','./index.html','./manifest.webmanifest','./assets/arcade-mark.svg','./assets/launcher.css','./assets/launcher.js','./assets/maps/india-states.svg',
   './shared/core.css','./shared/core.js',
   './games/chronology/','./games/chronology/index.html','./games/chronology/game.css','./games/chronology/game.js',
   './games/atlas-blitz/','./games/atlas-blitz/index.html','./games/atlas-blitz/game.css','./games/atlas-blitz/game.js',
