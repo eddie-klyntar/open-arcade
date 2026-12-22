@@ -1,1 +1,83 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A detective puzzle. Read the evidence, reconstruct the story, find the truth."><meta name="theme-color" content="#efeee6"><meta property="og:image" content="../../assets/social-card.svg"><meta property="og:title" content="The Archive — Investigate the Evidence"><meta property="og:description" content="Three documentary case files. Read the clues and reconstruct the truth."><meta name="twitter:card" content="summary"><title>The Archive — Open Arcade</title><link rel="icon" href="../../assets/arcade-mark.svg"><link rel="stylesheet" href="../../shared/core.css"><link rel="stylesheet" href="game.css"><script type="module" src="game.js"></script></head><body><div id="game-root"></div></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17272a">
+  <meta name="description" content="Open Arcade — a collection of original, free-to-play browser games. Discover, play, and share your best runs.">
+  <meta property="og:title" content="OPEN ARCADE — Original Browser Games">
+  <meta property="og:description" content="Five original games. One open arcade. Pick a game and make your mark.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/social-card.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="assets/social-card.svg">
+  <title>OPEN ARCADE — Original Browser Games</title>
+  <link rel="icon" href="assets/arcade-mark.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="shared/core.css">
+  <link rel="stylesheet" href="assets/launcher.css">
+  <script type="module" src="assets/launcher.js"></script>
+</head>
+<body class="launcher-page">
+  <header class="launch-nav">
+    <a class="launch-brand" href="./"><span class="brand-stamp">O</span><span>OPEN ARCADE <i>INDEPENDENT GAMES</i></span></a>
+    <nav><a href="#collection">THE COLLECTION</a><a href="#about">ABOUT</a><a href="#collection" class="nav-play">PICK A GAME <b>↘</b></a></nav>
+  </header>
+  <main>
+    <section class="launch-hero">
+      <div class="hero-copy">
+        <div class="eyebrow hero-label"><span class="live-dot"></span> FIVE ORIGINALS · ALL FREE · PLAY IN YOUR BROWSER</div>
+        <h1>LESS SCROLL.<br><em>MORE PLAY.</em></h1>
+        <p>A growing shelf of small, thoughtful games. No downloads, no accounts, no nonsense. Choose a world and get playing.</p>
+        <a class="hero-cta" href="#collection">EXPLORE THE COLLECTION <span>↘</span></a>
+        <div class="hero-foot"><span>VOL. 01 — THE FOUNDING FIVE</span><span>EST. 2026</span></div>
+      </div>
+      <div class="hero-art" aria-label="Abstract illustration of five game worlds">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="hero-sun"></div><div class="hero-ticket ticket-one"><small>01 / HISTORY</small><b>TIME<br>TRAVEL</b><i>CHRONOLOGY</i></div>
+        <div class="hero-ticket ticket-two"><small>02 / GEOGRAPHY</small><b>FIND<br>YOUR WAY</b><i>ATLAS BLITZ</i></div>
+        <div class="hero-ticket ticket-three"><small>03 / MYSTERY</small><b>THE<br>CLUE</b><i>THE ARCHIVE</i></div>
+        <div class="hero-coord">28°36′N<br>77°12′E</div><div class="hero-index">OA—001</div>
+      </div>
+    </section>
+    <section class="collection-section" id="collection">
+      <div class="section-topline"><span>01 / THE COLLECTION</span><span id="game-count">05 TITLES</span></div>
+      <div class="collection-heading"><div><div class="eyebrow">PICK YOUR NEXT OBSESSION</div><h2>THE FOUNDING FIVE<span>.</span></h2></div><p>Five different ways to challenge yourself. Every game has its own world, rules and records — and every one can be played right here.</p></div>
+      <div class="collection-controls">
+        <label class="search-wrap"><span>⌕</span><input id="game-search" type="search" placeholder="Search the collection…" autocomplete="off"><kbd>/</kbd></label>
+        <div class="filter-tabs" role="group" aria-label="Filter games"><button class="filter active" data-filter="all">ALL GAMES</button><button class="filter" data-filter="puzzle">PUZZLE</button><button class="filter" data-filter="strategy">STRATEGY</button><button class="filter" data-filter="knowledge">KNOWLEDGE</button></div>
+      </div>
+      <div class="game-grid" id="game-grid">
+        <article class="game-card card-chronology" data-slug="chronology" data-category="knowledge puzzle" data-name="Chronology historical timeline ordering history">
+          <div class="card-cover"><span class="cover-number">01</span><span class="cover-kicker">HISTORY / TIMELINE</span><div class="timeline-art"><i></i><i></i><i></i><i></i><b>1914</b><b>1947</b><b>1969</b></div><div class="cover-word">TIME<br>IS ORDER.</div><span class="cover-stamp">PUT IT<br>IN PLACE</span></div>
+          <div class="card-body"><div class="card-meta"><span>KNOWLEDGE · PUZZLE</span><span class="card-best" data-best="chronology">BEST —</span></div><h3>Chronology</h3><p>History happened once. Can you put it back in the right order?</p><div class="card-actions"><button class="play-button" data-play="chronology">PLAY HERE ↗</button><a class="page-link" href="games/chronology/">GAME PAGE ↗</a></div></div>
+        </article>
+        <article class="game-card card-atlas" data-slug="atlas-blitz" data-category="knowledge puzzle" data-name="Atlas Blitz geography map states capitals rivers">
+          <div class="card-cover"><span class="cover-number">02</span><span class="cover-kicker">GEOGRAPHY / MAP ROOM</span><div class="atlas-grid"><span>NE</span><span>NW</span><span>◇</span><span>SE</span><span>SW</span><span>IND</span><span>↗</span><span>08</span></div><div class="cover-word">KNOW<br>YOUR<br>GROUND.</div><span class="cover-stamp">36 TEAMS<br>ONE ATLAS</span></div>
+          <div class="card-body"><div class="card-meta"><span>KNOWLEDGE · PUZZLE</span><span class="card-best" data-best="atlas-blitz">BEST —</span></div><h3>Atlas Blitz</h3><p>Find the place. Read the map. Trust your sense of direction.</p><div class="card-actions"><button class="play-button" data-play="atlas-blitz">PLAY HERE ↗</button><a class="page-link" href="games/atlas-blitz/">GAME PAGE ↗</a></div></div>
+        </article>
+        <article class="game-card card-archive" data-slug="the-archive" data-category="puzzle" data-name="The Archive detective mystery investigation clues">
+          <div class="card-cover"><span class="cover-number">03</span><span class="cover-kicker">INVESTIGATION / CASE FILE</span><div class="archive-paper"><b>CASE 014</b><i>THE MISSING<br>MANUSCRIPT</i><span>RESTRICTED ACCESS<br>ARCHIVE DIVISION</span></div><div class="red-string"></div><div class="cover-word">EVERY<br>DETAIL<br>MATTERS.</div><span class="cover-stamp">OPEN<br>THE FILE</span></div>
+          <div class="card-body"><div class="card-meta"><span>DEDUCTION · MYSTERY</span><span class="card-best" data-best="the-archive">BEST —</span></div><h3>The Archive</h3><p>Read the evidence. Rebuild the story. Find what doesn't add up.</p><div class="card-actions"><button class="play-button" data-play="the-archive">PLAY HERE ↗</button><a class="page-link" href="games/the-archive/">GAME PAGE ↗</a></div></div>
+        </article>
+        <article class="game-card card-metro" data-slug="metro-architect" data-category="strategy puzzle" data-name="Metro Architect railway transit network route planning">
+          <div class="card-cover"><span class="cover-number">04</span><span class="cover-kicker">SYSTEMS / URBAN PUZZLE</span><div class="metro-lines"><i></i><i></i><i></i><b>A</b><b>B</b><b>C</b><b>D</b></div><div class="cover-word">MAKE<br>THE<br>CONNECTION.</div><span class="cover-stamp">ROUTE<br>PLANNER</span></div>
+          <div class="card-body"><div class="card-meta"><span>STRATEGY · PUZZLE</span><span class="card-best" data-best="metro-architect">BEST —</span></div><h3>Metro Architect</h3><p>Connect the city. Dodge the dead ends. Build a better route.</p><div class="card-actions"><button class="play-button" data-play="metro-architect">PLAY HERE ↗</button><a class="page-link" href="games/metro-architect/">GAME PAGE ↗</a></div></div>
+        </article>
+        <article class="game-card card-empire" data-slug="empire-ledger" data-category="strategy" data-name="Empire Ledger civilisation resource management turn based">
+          <div class="card-cover"><span class="cover-number">05</span><span class="cover-kicker">CIVILISATION / MANAGEMENT</span><div class="empire-sigil"><span>✳</span><i></i><b>EST.<br>01</b></div><div class="cover-word">BUILD<br>WHAT<br>LASTS.</div><span class="cover-stamp">12 YEARS<br>TO THRIVE</span></div>
+          <div class="card-body"><div class="card-meta"><span>STRATEGY · SIMULATION</span><span class="card-best" data-best="empire-ledger">BEST —</span></div><h3>Empire Ledger</h3><p>Balance the books. Guide a civilisation. Make every turn count.</p><div class="card-actions"><button class="play-button" data-play="empire-ledger">PLAY HERE ↗</button><a class="page-link" href="games/empire-ledger/">GAME PAGE ↗</a></div></div>
+        </article>
+        <div class="future-card"><div class="future-plus">＋</div><span>THE SHELF IS OPEN</span><b>MORE GAMES<br>ARE ON THE WAY.</b><small>NEW ORIGINALS WILL JOIN THE COLLECTION.</small></div>
+      </div>
+      <div class="empty-search" id="empty-search" hidden>NO TITLES FOUND. TRY ANOTHER SEARCH.</div>
+    </section>
+    <section class="manifesto" id="about">
+      <div class="manifesto-index">02 / THE IDEA</div><div class="manifesto-main"><div class="eyebrow">SMALL GAMES. BIG IDEAS.</div><h2>MADE TO BE<br><em>PLAYED.</em></h2><p>Open Arcade is an independent collection of original browser games. No installs. No accounts. No paywalls. Just thoughtful mechanics, good design and one more round.</p><div class="manifesto-points"><span>01 / FREE TO PLAY</span><span>02 / SAVED ON YOUR DEVICE</span><span>03 / SHARE YOUR BEST RUN</span></div></div>
+      <div class="manifesto-side"><div class="big-asterisk">✳</div><p>PLAY A GAME.<br>FIND ANOTHER.<br>PASS IT ON.</p><span>OPEN ARCADE / VOL. 01</span></div>
+    </section>
+  </main>
+  <footer class="launch-footer"><a class="launch-brand" href="./"><span class="brand-stamp">O</span><span>OPEN ARCADE <i>INDEPENDENT GAMES</i></span></a><span>BUILT FOR THE CURIOUS.</span><span>© 2026 OPEN ARCADE</span></footer>
+  <div class="play-modal" id="play-modal" hidden role="dialog" aria-modal="true" aria-label="Play game"><div class="modal-bar"><span id="modal-title">OPEN ARCADE / GAME</span><div><a id="open-standalone" href="#" target="_blank" rel="noopener">OPEN GAME PAGE ↗</a><button id="close-modal" aria-label="Close game">×</button></div></div><iframe id="game-frame" title="Game window" loading="lazy"></iframe></div>
+</body>
+</html>
