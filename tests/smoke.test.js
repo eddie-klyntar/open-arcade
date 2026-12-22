@@ -70,7 +70,7 @@ test('Metro Architect is a station-and-line network builder, not a route-placeme
 
 test('Metro Architect retains eight campaign projects and saves the builder network locally', async () => {
   const source = await readFile(join(root,'games','metro-architect','game.js'),'utf8');
-  const projects = (source.match(/name:'(?:The First Link|Cross-City|The Green Corridor|Harbour Express|The Grand Network)'/g) || []).length;
+  const projects = (source.match(/name:'(?:The First Link|Cross-City|The Green Corridor|Harbour Express|The Grand Network|The University Loop|Riverline Renewal|The Airport Connector)'/g) || []).length;
   assert.equal(projects,8);
   assert.match(source,/api\.getSave/);
   assert.match(source,/api\.setSave/);
