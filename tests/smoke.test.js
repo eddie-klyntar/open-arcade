@@ -63,3 +63,18 @@ test('Metro Architect renders a city street map and rail route, not a numbered t
   assert.doesNotMatch(source,/metro-cell|metro-grid/);
   assert.match(css,/\.metro-city-map/);
 });
+
+test('Atlas Blitz has at least one clue for every mapped state and Union Territory', async () => {
+  const source = await readFile(join(root,'games','atlas-blitz','game.js'),'utf8');
+  const regionStart = source.indexOf('const REGIONS = [');
+  const regionEnd = source.indexOf('].map(([code,name,slug,type])', regionStart);
+  const questionStart = source.indexOf('const Q = [');
+  const questionEnd = source.indexOf('].map(([target,category,prompt,explain])', questionStart);
+  assert.ok(regionStart >= 0 && regionEnd > regionStart);
+  assert.ok(questionStart >= 0 && questionEnd > questionStart);
+  const regionCodes = [...source.slice(regionStart,regionEnd).matchAll(/^\\s*\\['([A-Z]{2})'/gm)].map(match=>match[1]);
+  const questionCodes = new Set([...source.slice(questionStart,questionEnd).matchAll(/^\\s*\\['([A-Z]{2})'/gm)].map(match=>match[1]));
+  assert.equal(regionCodes.length,36);
+  assert.equal(questionCodes.size,36);
+  assert.deepEqual(regionCodes.filter(code=>!questionCodes.has(code)),[]);
+});

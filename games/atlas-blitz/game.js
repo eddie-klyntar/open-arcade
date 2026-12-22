@@ -73,7 +73,14 @@ const Q = [
  ['CH','PLANNING','The planned city designed by Le Corbusier serves as the capital of Punjab and Haryana and is a Union Territory.','Chandigarh is a Union Territory and the shared capital of both states.'],
  ['DH','UNION TERRITORIES','Daman and Silvassa belong to this combined Union Territory, formed in 2020.','Dadra and Nagar Haveli and Daman and Diu became one Union Territory in January 2020.'],
  ['OD','NATURAL LANDMARKS','Chilika, a large brackish-water lagoon, is on the coast of this state.','Chilika Lake is in Odisha.'],
- ['GJ','NATURAL LANDMARKS','Gir National Park, the last natural habitat of Asiatic lions, is here.','Gir is in Gujarat.']
+ ['GJ','NATURAL LANDMARKS','Gir National Park, the last natural habitat of Asiatic lions, is here.','Gir is in Gujarat.'],
+ ['HR','HISTORY','The sacred Brahma Sarovar at Kurukshetra is in this state.','Brahma Sarovar is a historic pilgrimage site in Kurukshetra, Haryana.'],
+ ['NL','CAPITALS','Kohima is the capital of this north-eastern hill state.','Kohima is the capital of Nagaland.'],
+ ['ML','CAPITALS','Shillong, set in the Khasi Hills, is the capital of this state.','Shillong is the capital of Meghalaya, in the Khasi Hills.'],
+ ['JH','NATURAL LANDMARKS','Betla National Park, part of the Palamau Tiger Reserve, is in this state.','Betla National Park falls in Latehar district of Jharkhand.'],
+ ['TR','HISTORY','Ujjayanta Palace stands in Agartala, the capital of this north-eastern state.','Ujjayanta Palace is in Agartala, the capital of Tripura.'],
+ ['MZ','CAPITALS','Aizawl, built along a high ridge, is the capital of this hill state.','Aizawl is the capital of Mizoram and sits on a ridge.'],
+ ['AP','CULTURE & HERITAGE','The hill shrine of Sri Venkateswara at Tirumala is in this state.','Tirumala, home of Sri Venkateswara Temple, is in Tirupati district of Andhra Pradesh.']
 ].map(([target,category,prompt,explain])=>({target,category,prompt,explain}));
 
 setPage({
