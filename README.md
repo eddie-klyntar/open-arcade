@@ -1,6 +1,6 @@
 # Open Arcade — Founding Five
 
-**Current release:** `0.0.0.2` — Polish & Stability. See [CHANGELOG.md](CHANGELOG.md) for the release history.
+**Current release:** `0.0.0.3` — More to Play. See [CHANGELOG.md](CHANGELOG.md) for the release history.
 
 Open Arcade is a small independent browser-game collection: one central launcher plus five separately addressable games. Each title can be launched inside the collection or opened directly at its own permanent page. Every game has a “back to arcade” link.
 
@@ -8,11 +8,11 @@ Open Arcade is a small independent browser-game collection: one central launcher
 
 | Game | Core mechanic | Direct page |
 |---|---|---|
-| Chronology | Reorder historical events into a timeline | `games/chronology/` |
-| Atlas Blitz | Identify Indian states and Union Territories on a clickable vector map of India | `games/atlas-blitz/` |
-| The Archive | Solve three evidence-led investigative case files | `games/the-archive/` |
-| Metro Architect | Build railway stations, connect multi-line networks and simulate passenger coverage across five city projects | `games/metro-architect/` |
-| Empire Ledger | Guide a civilisation through twelve years of resource and policy decisions | `games/empire-ledger/` |
+| Chronology | Order 60 historical events across six rounds | `games/chronology/` |
+| Atlas Blitz | Identify India's 36 regions through 74 clues and three expedition modes | `games/atlas-blitz/` |
+| The Archive | Solve six evidence-led investigative case files | `games/the-archive/` |
+| Metro Architect | Build railway stations, connect multi-line networks and simulate passenger coverage across eight city projects | `games/metro-architect/` |
+| Empire Ledger | Guide a civilisation through twelve years of resource, policy and event decisions | `games/empire-ledger/` |
 
 ## Hosting model
 
@@ -77,6 +77,10 @@ Atlas Blitz includes a local interactive SVG map with 36 state and Union Territo
 ## Development checks
 
 If Node.js is available, `npm run verify` runs the smoke tests and syntax checks. No dependencies are required. These checks are optional for GitHub Pages deployment because the site is served as static files.
+
+## Continuous verification
+
+GitHub Actions runs `npm run verify` on pushes to `main` and pull requests targeting `main`. The workflow runs the regression suite and JavaScript syntax checks on Node.js 20.
 
 ## Design principles
 

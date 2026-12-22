@@ -61,3 +61,14 @@
 @keyframes atlas-map-fade{from{opacity:0}to{opacity:1}}
 @keyframes atlas-card-arrive{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.atlas-map-stage,.india-map-object,.clue-box,.atlas-feedback{animation:none!important}.atlas-side-note,.atlas-compass,.atlas-map-readout,.readout-dot{transition:none!important}}
+
+/* Atlas Blitz 0.0.0.3 — distinct expedition filters */
+.atlas-mode-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:12px 0 15px}
+.atlas-mode-switch button{min-width:0;padding:8px 4px;border:1px solid #53645b;background:#223537;color:#bac6b9;font:600 7px var(--mono);letter-spacing:.25px;line-height:1.35;transition:background .16s,border-color .16s,color .16s,transform .16s}
+.atlas-mode-switch button:hover{border-color:#d6a36e;color:#f5e8d1}
+.atlas-mode-switch button:active{transform:translateY(1px)}
+.atlas-mode-switch button.active{background:#d7a36d;border-color:#d7a36d;color:#17272a}
+.atlas-mode-switch button:focus-visible{outline:2px solid #f0c77c;outline-offset:2px}
+.atlas-progress strong{font-variant-numeric:tabular-nums}
+@media(max-width:560px){.atlas-mode-switch{margin:8px 0 12px}.atlas-mode-switch button{font-size:7px;padding:9px 3px}}
+@media(prefers-reduced-motion:reduce){.atlas-mode-switch button{transition:none!important}}

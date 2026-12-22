@@ -16,7 +16,14 @@ const PROJECTS=[
  {name:'Harbour Express',city:'PORT MERIDIAN',budget:295,target:52,minStations:6,minConnected:5,minDestinations:3,brief:'The harbour is booming. Workers, visitors and residents need a joined-up system from the port to the old town, business centre and airport-side district.',sites:[
   ['old','Old Harbour',125,145,8500,'WATERFRONT'],['market','Trade Exchange',375,105,9600,'COMMERCE'],['campus','Airport District',730,130,7600,'AIRPORT'],['river','Ferry Terminal',105,420,7100,'WATERFRONT'],['civic','Business Centre',455,305,11800,'CIVIC'],['hospital','Medical City',710,355,6500,'HEALTH'],['arena','Convention Park',755,505,8800,'SPORT'],['south','Docklands',420,515,10400,'RESIDENTIAL'],['dock','Container Port',180,285,5900,'INDUSTRY']]},
  {name:'The Grand Network',city:'NOVA CITY',budget:325,target:56,minStations:7,minConnected:6,minDestinations:4,brief:'Nova City is preparing for its next decade. Build an integrated network that links its major destinations and makes public transport a credible alternative to the car.',sites:[
-  ['old','Museum Quarter',155,128,6700,'HERITAGE'],['market','Central Exchange',390,100,11200,'COMMERCE'],['campus','Tech University',710,135,9500,'EDUCATION'],['river','West Gardens',105,415,6800,'PARK'],['civic','Civic & Finance',450,305,13200,'CIVIC'],['hospital','University Hospital',735,360,8700,'HEALTH'],['arena','National Arena',755,505,9400,'SPORT'],['south','South Residences',410,515,12100,'RESIDENTIAL'],['dock','Innovation Harbour',165,285,7800,'INDUSTRY']]}
+  ['old','Museum Quarter',155,128,6700,'HERITAGE'],['market','Central Exchange',390,100,11200,'COMMERCE'],['campus','Tech University',710,135,9500,'EDUCATION'],['river','West Gardens',105,415,6800,'PARK'],['civic','Civic & Finance',450,305,13200,'CIVIC'],['hospital','University Hospital',735,360,8700,'HEALTH'],['arena','National Arena',755,505,9400,'SPORT'],['south','South Residences',410,515,12100,'RESIDENTIAL'],['dock','Innovation Harbour',165,285,7800,'INDUSTRY']]} ,
+ {name:'The University Loop',city:'NORTH CAMPUS',budget:285,target:50,minStations:5,minConnected:4,minDestinations:3,brief:'A university district has expanded beyond its original campus. Connect student housing, research facilities, the teaching hospital and the civic centre without leaving the older neighbourhoods behind.',sites:[
+  ['old','West Dormitories',130,132,7800,'RESIDENTIAL'],['market','Innovation Plaza',360,108,9200,'COMMERCE'],['campus','Science Campus',685,138,12000,'EDUCATION'],['river','Campus Gardens',150,418,4700,'PARK'],['civic','Student Union',435,305,8500,'CIVIC'],['hospital','Teaching Hospital',720,360,7000,'HEALTH'],['arena','Athletics Park',760,495,5600,'SPORT'],['south','South Residences',435,515,9900,'RESIDENTIAL'],['dock','Research Works',195,285,5000,'INDUSTRY']]},
+ {name:'Riverline Renewal',city:'RIVERWARD',budget:315,target:54,minStations:6,minConnected:5,minDestinations:3,brief:'Riverward’s old waterfront is being renewed. Build a connected system that links the ferry landing, market, civic quarter and new residential districts while keeping the hospital accessible.',sites:[
+  ['old','North Quays',145,125,7200,'WATERFRONT'],['market','Riverside Market',380,102,9800,'COMMERCE'],['campus','Technical College',705,145,7600,'EDUCATION'],['river','Ferry Landing',110,420,8200,'WATERFRONT'],['civic','Riverward Hall',445,300,11000,'CIVIC'],['hospital','District Hospital',735,355,8500,'HEALTH'],['arena','Festival Grounds',760,500,6300,'SPORT'],['south','New Riverside',420,515,11700,'RESIDENTIAL'],['dock','Old Shipyards',175,285,6900,'INDUSTRY']]},
+ {name:'The Airport Connector',city:'SKYPORT',budget:350,target:58,minStations:7,minConnected:6,minDestinations:4,brief:'Skyport has outgrown its road network. Create a reliable airport connection that also serves the business district, exhibition grounds, hospital and established residential quarters.',sites:[
+  ['old','Old Town',145,130,7600,'HERITAGE'],['market','Business Exchange',385,100,12500,'COMMERCE'],['campus','Airport Terminal',735,138,10800,'AIRPORT'],['river','Canal Gardens',105,420,5600,'PARK'],['civic','Convention Centre',450,300,11800,'CIVIC'],['hospital','Medical City',735,355,9300,'HEALTH'],['arena','Exhibition Ground',765,500,9800,'SPORT'],['south','South Housing',425,515,13100,'RESIDENTIAL'],['dock','Logistics Park',180,285,8600,'INDUSTRY']]}
+
 ];
 
 const SITE_ICONS={HERITAGE:'◆',COMMERCE:'▦',EDUCATION:'✦',WATERFRONT:'≈',CIVIC:'✧',HEALTH:'+',SPORT:'▲',RESIDENTIAL:'⌂',INDUSTRY:'▥',PARK:'✳',AIRPORT:'✈'};
@@ -159,7 +166,7 @@ setPage({
   let level=migrated?Math.min(Math.max(0,Number(raw.level)||0),PROJECTS.length-1):0;
   let solved=migrated&&Array.isArray(raw.solved)?raw.solved:[];
   let score=migrated?Number(raw.score)||0:0;
-  let campaignRecorded=migrated&&Boolean(raw.campaignRecorded);
+  let campaignRecorded=migrated&&raw.campaignVersion===2&&Boolean(raw.campaignRecorded);
   let projects=migrated&&raw.projects&&typeof raw.projects==='object'?raw.projects:{};
   let mode='station',message='Choose a district to build your first station.',selectedSite=null,firstConnection=null,moveFrom=null,undoStack=[];
   let network=loadProject(level);
@@ -181,7 +188,7 @@ setPage({
   }
   function persist(){
    projects['project-'+level]=network;
-   api.setSave({version:2,level,solved,score,campaignRecorded,projects});
+   api.setSave({version:2,campaignVersion:2,level,solved,score,campaignRecorded,projects});
   }
   function checkpoint(){
    undoStack.push(JSON.stringify(network));
@@ -211,7 +218,7 @@ setPage({
      <section class="metro-builder">
       <div class="metro-project-head">
        <div><div class="eyebrow">CITY DEVELOPMENT / PROJECT 0${level+1}</div><h2>${esc(project.name)}</h2><p>${esc(project.brief)}</p></div>
-       <div class="metro-project-index"><b>0${level+1}</b><span>OF 05</span></div>
+       <div class="metro-project-index"><b>0${level+1}</b><span>OF ${String(PROJECTS.length).padStart(2,'0')}</span></div>
       </div>
       <div class="metro-map-toolbar">
        <div class="metro-mode-tabs" role="group" aria-label="City construction tools">
@@ -427,7 +434,7 @@ setPage({
    network.simulation=metrics;
    const passed=metrics.passed;
    if(passed&&!solved.includes(level)){solved.push(level);score+=metrics.score;}
-   if(solved.length===PROJECTS.length&&!campaignRecorded){api.record(score,{projects:5,game:'network-builder'});campaignRecorded=true;}
+   if(solved.length===PROJECTS.length&&!campaignRecorded){api.record(score,{projects:PROJECTS.length,game:'network-builder'});campaignRecorded=true;}
    persist();
    stage.innerHTML=`
     <section class="metro-results">

@@ -1,6 +1,38 @@
 # Open Arcade — Changelog
 
-All notable changes to Open Arcade are recorded here. Versions describe the arcade release, not the npm tooling package.
+All notable changes to Open Arcade are recorded here. The arcade site and its static verification package share the same release number.
+
+## 0.0.0.3 — More to Play
+
+**Release focus:** expand replayability and meaningful choices across the Founding Five while preserving their mechanics, visual identities and offline-first architecture.
+
+### Chronology
+- Expanded the historical event bank to 60 dated events with unique years.
+- Added Indian and world history, science, technology, sport and civic milestones.
+- Expanded the run from five to six rounds; each round still asks players to order four events.
+
+### Atlas Blitz
+- Expanded the clue bank to 74 prompts, with at least two clues for every state and Union Territory.
+- Added Full Atlas, States Only and Union Territories expedition modes.
+- Preserved the existing India vector map, answer flow and local progress.
+
+### The Archive
+- Expanded the casebook from three to six evidence-led investigations.
+- Added The Observatory Register, The Double Dispatch and The Floodgate Plan.
+- Updated campaign progress and completion records for the six-file casebook while retaining previous case scores.
+
+### Metro Architect
+- Expanded the city-development campaign from five to eight projects.
+- Added The University Loop, Riverline Renewal and The Airport Connector.
+- Versioned the campaign completion record so existing five-project saves can continue into the expanded campaign without losing their built networks.
+
+### Empire Ledger
+- Expanded the random event deck from 12 to 24 events.
+- Added irrigation charters, granaries and a scholars’ charter with ongoing economic effects.
+- Added policy-sensitive consequences and a save migration that adds the new events to unfinished runs without restarting them.
+
+### Compatibility
+- Existing local saves are retained. The Archive extends its casebook, Metro Architect extends its campaign, and Empire Ledger migrates unfinished event decks.
 
 ## 0.0.0.2 — Polish & Stability
 

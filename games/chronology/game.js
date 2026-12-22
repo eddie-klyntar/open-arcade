@@ -29,9 +29,39 @@ const EVENTS = [
   {y:1998,t:'Pokhran-II nuclear tests',c:'India conducted a series of underground nuclear tests in Rajasthan.',g:'India'},
   {y:2008,t:'Chandrayaan-1 launched',c:'India’s first lunar probe began its journey to the Moon.',g:'India'},
   {y:2014,t:'Mangalyaan enters Mars orbit',c:'India’s Mars Orbiter Mission reached Mars on its first attempt.',g:'India'},
-  {y:2023,t:'Chandrayaan-3 lands near lunar south pole',c:'India achieved a successful soft landing on the Moon.',g:'India'}
+  {y:2023,t:'Chandrayaan-3 lands near lunar south pole',c:'India achieved a successful soft landing on the Moon.',g:'India'},
+  {y:1498,t:'Vasco da Gama reaches Calicut',c:'The Portuguese navigator arrived on the Malabar Coast, opening a direct sea route between Europe and India.',g:'South Asia'},
+  {y:1526,t:'First Battle of Panipat',c:'Babur defeated Ibrahim Lodi, beginning Mughal rule in northern India.',g:'India'},
+  {y:1600,t:'East India Company chartered',c:'Queen Elizabeth I granted a royal charter to the English East India Company.',g:'India'},
+  {y:1829,t:'Sati abolished in Bengal Presidency',c:'The Bengal Sati Regulation made the practice illegal in the Company territories where it applied.',g:'India'},
+  {y:1859,t:'On the Origin of Species published',c:'Charles Darwin presented his theory of evolution by natural selection.',g:'Science'},
+  {y:1876,t:'Telephone patent granted to Alexander Graham Bell',c:'Bell received a United States patent for an apparatus for transmitting vocal sounds telegraphically.',g:'Technology'},
+  {y:1895,t:'X-rays discovered',c:'Wilhelm Conrad Röntgen identified a new kind of radiation while experimenting with cathode rays.',g:'Science'},
+  {y:1905,t:'Partition of Bengal announced',c:'The British colonial government divided Bengal, prompting widespread protest and the Swadeshi movement.',g:'India'},
+  {y:1913,t:'Rabindranath Tagore wins the Nobel Prize',c:'Tagore became the first non-European Nobel laureate in Literature for Gitanjali and related work.',g:'India'},
+  {y:1915,t:'Mahatma Gandhi returns to India',c:'After years in South Africa, Gandhi returned to India and began a new phase of public work.',g:'India'},
+  {y:1918,t:'First World War armistice',c:'The armistice signed at Compiègne brought fighting on the Western Front to an end on 11 November.',g:'World'},
+  {y:1928,t:'Penicillin discovered',c:'Alexander Fleming observed that a mould inhibited bacterial growth in a laboratory culture.',g:'Science'},
+  {y:1945,t:'United Nations officially comes into existence',c:'The UN Charter entered into force on 24 October after ratification by the required states.',g:'World'},
+  {y:1948,t:'Universal Declaration of Human Rights adopted',c:'The UN General Assembly adopted the declaration in Paris on 10 December.',g:'Civilisation'},
+  {y:1956,t:'States Reorganisation Act passed',c:'India reorganised major state boundaries largely on linguistic lines under the new law.',g:'India'},
+  {y:1962,t:'Sino-Indian War',c:'A border conflict between India and China broke out in the Himalayas.',g:'South Asia'},
+  {y:1963,t:'India launches its first sounding rocket from Thumba',c:'The launch marked the beginning of India’s space research programme from the Thumba Equatorial Rocket Launching Station.',g:'Science'},
+  {y:1974,t:'Pokhran-I nuclear test',c:'India conducted its first underground nuclear test in the Rajasthan desert.',g:'India'},
+  {y:1983,t:'India wins its first Cricket World Cup',c:'India defeated the West Indies in the final at Lord’s.',g:'Sport'},
+  {y:1984,t:'Bhopal gas disaster',c:'A toxic gas leak from a pesticide plant caused a major industrial disaster in Bhopal.',g:'India'},
+  {y:1986,t:'Chernobyl nuclear disaster',c:'A reactor accident at the Chernobyl power plant in the Ukrainian SSR released radioactive material.',g:'Science'},
+  {y:1995,t:'World Trade Organization begins operations',c:'The WTO was established on 1 January, succeeding the General Agreement on Tariffs and Trade framework.',g:'World'},
+  {y:2000,t:'Chhattisgarh, Jharkhand and Uttarakhand formed',c:'Three new Indian states were created during November from territories of Madhya Pradesh, Bihar and Uttar Pradesh.',g:'India'},
+  {y:2005,t:'Right to Information Act enacted',c:'India enacted a law giving citizens a framework to request information from public authorities.',g:'Civilisation'},
+  {y:2009,t:'Water detected on the Moon by Chandrayaan-1',c:'Data from India’s first lunar mission helped confirm the presence of water molecules on the lunar surface.',g:'Science'},
+  {y:2016,t:'Unified Payments Interface launched',c:'India’s UPI system began enabling interoperable real-time bank-to-bank payments through mobile applications.',g:'Technology'},
+  {y:2019,t:'Chandrayaan-2 launched',c:'India launched its second lunar mission, carrying an orbiter, lander and rover.',g:'Science'},
+  {y:2020,t:'Nationwide COVID-19 lockdown begins in India',c:'A nationwide lockdown took effect on 25 March in response to the COVID-19 pandemic.',g:'India'},
+  {y:2022,t:'James Webb Space Telescope releases first images',c:'NASA and its partners revealed the observatory’s first full-colour science images in July.',g:'Science'},
+  {y:2024,t:'Aditya-L1 placed in its halo orbit',c:'India’s first solar observatory reached its planned halo orbit around the Sun–Earth L1 point on 6 January.',g:'Science'},
 ];
-const TOTAL = 5, PER_ROUND = 4;
+const TOTAL = 6, PER_ROUND = 4;
 setPage({slug:'chronology',title:'Chronology',eyebrow:'OPEN ARCADE ORIGINAL  /  01',subtitle:'History happened once. Can you put it back in the right order?',mount(api){
   const stage=api.stage; let round=0,score=0,events=[],locked=false,used=[];
   function start(){round=0;score=0;used=[];nextRound();}
@@ -88,8 +118,8 @@ setPage({slug:'chronology',title:'Chronology',eyebrow:'OPEN ARCADE ORIGINAL  /  
   function pointsPerfect(a,b){return a.every((e,i)=>e.y===b[i].y);}
   function finish(){
     api.record(score,{rounds:TOTAL,game:'timeline'});
-    stage.innerHTML=`<section class="result-panel"><div class="eyebrow">CHRONOLOGY / RUN COMPLETE</div><h2>YOU PUT HISTORY IN ITS PLACE.</h2><div class="result-number">${score}<small style="font:500 12px var(--mono);color:#bfc7b8"> / 625 POINTS</small></div><p>${score===625?'A flawless run. Your timeline instincts are formidable.':score>=400?'A strong historical instinct. There is more history to master.':'The past is stubborn. Give it another go and improve your timeline.'}</p><div class="button-row"><button class="button" id="play-again">PLAY ANOTHER RUN</button><button class="button secondary" id="share-score">SHARE RESULT ↗</button></div></section>`;
-    stage.querySelector('#play-again').addEventListener('click',start);stage.querySelector('#share-score').addEventListener('click',()=>api.share({points:score,unit:'POINTS',detail:`${TOTAL} rounds · ${Math.round(score/625*100)}% of max score`}));
+    stage.innerHTML=`<section class="result-panel"><div class="eyebrow">CHRONOLOGY / RUN COMPLETE</div><h2>YOU PUT HISTORY IN ITS PLACE.</h2><div class="result-number">${score}<small style="font:500 12px var(--mono);color:#bfc7b8"> / 750 POINTS</small></div><p>${score===750?'A flawless run. Your timeline instincts are formidable.':score>=400?'A strong historical instinct. There is more history to master.':'The past is stubborn. Give it another go and improve your timeline.'}</p><div class="button-row"><button class="button" id="play-again">PLAY ANOTHER RUN</button><button class="button secondary" id="share-score">SHARE RESULT ↗</button></div></section>`;
+    stage.querySelector('#play-again').addEventListener('click',start);stage.querySelector('#share-score').addEventListener('click',()=>api.share({points:score,unit:'POINTS',detail:`${TOTAL} rounds · ${Math.round(score/750*100)}% of max score`}));
   }
   start();
 }});

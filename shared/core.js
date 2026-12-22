@@ -1,5 +1,5 @@
-export const ARCADE_VERSION = '0.0.0.2';
-export const RELEASE_NAME = 'Polish & Stability';
+export const ARCADE_VERSION = '0.0.0.3';
+export const RELEASE_NAME = 'More to Play';
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
