@@ -54,14 +54,27 @@ test('Atlas Blitz uses a local 36-region India SVG map', async () => {
   assert.match(attribution,/MIT License/);
 });
 
-test('Metro Architect renders a city street map and rail route, not a numbered tile board', async () => {
+test('Metro Architect is a station-and-line network builder, not a route-placement puzzle', async () => {
   const source = await readFile(join(root,'games','metro-architect','game.js'),'utf8');
   const css = await readFile(join(root,'games','metro-architect','game.css'),'utf8');
   assert.match(source,/metro-city-map/);
-  assert.match(source,/route-line/);
-  assert.match(source,/metro-intersection/);
+  assert.match(source,/district-site/);
+  assert.match(source,/new-line/);
+  assert.match(source,/runSimulation/);
+  assert.match(source,/networkMetrics/);
+  assert.match(source,/STATION_COST/);
   assert.doesNotMatch(source,/metro-cell|metro-grid/);
   assert.match(css,/\.metro-city-map/);
+  assert.match(css,/\.metro-line-chip/);
+});
+
+test('Metro Architect retains five campaign projects and saves the builder network locally', async () => {
+  const source = await readFile(join(root,'games','metro-architect','game.js'),'utf8');
+  const projects = (source.match(/name:'(?:The First Link|Cross-City|The Green Corridor|Harbour Express|The Grand Network)'/g) || []).length;
+  assert.equal(projects,5);
+  assert.match(source,/api\.getSave/);
+  assert.match(source,/api\.setSave/);
+  assert.match(source,/campaignRecorded/);
 });
 
 test('Atlas Blitz has at least one clue for every mapped state and Union Territory', async () => {

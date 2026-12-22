@@ -9,7 +9,7 @@ Open Arcade is a small independent browser-game collection: one central launcher
 | Chronology | Reorder historical events into a timeline | `games/chronology/` |
 | Atlas Blitz | Identify Indian states and Union Territories on a clickable vector map of India | `games/atlas-blitz/` |
 | The Archive | Solve three evidence-led investigative case files | `games/the-archive/` |
-| Metro Architect | Plan routes through five illustrated city street networks | `games/metro-architect/` |
+| Metro Architect | Build railway stations, connect multi-line networks and simulate passenger coverage across five city projects | `games/metro-architect/` |
 | Empire Ledger | Guide a civilisation through twelve years of resource and policy decisions | `games/empire-ledger/` |
 
 ## Hosting model
