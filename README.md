@@ -53,7 +53,10 @@ The individual pages include a permanent link to the launcher. The launcher can 
 ├── assets/
 │   ├── arcade-mark.svg
 │   ├── launcher.css
-│   └── launcher.js
+│   ├── launcher.js
+│   └── maps/
+│       ├── india-states.svg
+│       └── ATTRIBUTION.md
 ├── shared/
 │   ├── core.css
 │   └── core.js
