@@ -45,10 +45,10 @@ test('service worker precaches all five independent game pages', async () => {
 });
 
 test('Atlas Blitz uses a local 36-region India SVG map', async () => {
-  const page = await readFile(join(root,'games','atlas-blitz','index.html'),'utf8');
+  const source = await readFile(join(root,'games','atlas-blitz','game.js'),'utf8');
   const map = await readFile(join(root,'assets','maps','india-states.svg'),'utf8');
   const attribution = await readFile(join(root,'assets','maps','ATTRIBUTION.md'),'utf8');
-  assert.match(page,/india-states\.svg/);
+  assert.match(source,/\.\.\/\.\.\/assets\/maps\/india-states\.svg/);
   assert.match(map,/data-feature-count="36"/);
   assert.equal((map.match(/class="map-region"/g) || []).length,36);
   assert.match(attribution,/MIT License/);
