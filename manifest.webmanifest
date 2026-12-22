@@ -1,0 +1,11 @@
+{
+  "name": "Open Arcade — Original Browser Games",
+  "short_name": "Open Arcade",
+  "description": "Five original, free-to-play browser games.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#efeee6",
+  "theme_color": "#17272a",
+  "icons": [{ "src": "assets/arcade-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

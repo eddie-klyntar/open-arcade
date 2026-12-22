@@ -1,0 +1,13 @@
+{
+  "name": "open-arcade",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A collection of original, free-to-play, offline-friendly browser games.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "check": "node --check assets/launcher.js && node --check shared/core.js && node --check games/chronology/game.js && node --check games/atlas-blitz/game.js && node --check games/the-archive/game.js && node --check games/metro-architect/game.js && node --check games/empire-ledger/game.js",
+    "test": "node --test",
+    "verify": "npm test && npm run check"
+  }
+}

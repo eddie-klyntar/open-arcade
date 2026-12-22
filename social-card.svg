@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#17272a"/>
+  <path d="M840 -90 1320 90 1260 620 820 720 680 290Z" fill="#d95d39" opacity=".95"/>
+  <path d="M840 -90 1190 70 1120 600 810 700 710 290Z" fill="none" stroke="#f0c77c" stroke-width="2" opacity=".8"/>
+  <circle cx="1000" cy="300" r="190" fill="none" stroke="#f0eee5" stroke-width="1" opacity=".45"/>
+  <circle cx="1000" cy="300" r="150" fill="none" stroke="#f0eee5" stroke-width="1" opacity=".45"/>
+  <circle cx="1000" cy="300" r="110" fill="#17272a"/>
+  <path d="M1000 200 1080 365 920 365Z" fill="#e7a36c"/>
+  <circle cx="1000" cy="300" r="38" fill="#f0eee5"/>
+  <text x="78" y="105" fill="#e7a36c" font-family="monospace" font-size="21" letter-spacing="5">INDEPENDENT BROWSER GAMES</text>
+  <text x="70" y="265" fill="#f0eee5" font-family="Georgia,serif" font-size="108" font-weight="bold" letter-spacing="-5">OPEN</text>
+  <text x="70" y="370" fill="#f0eee5" font-family="Georgia,serif" font-size="108" font-weight="bold" letter-spacing="-5">ARCADE.</text>
+  <text x="80" y="440" fill="#c3cabe" font-family="monospace" font-size="20" letter-spacing="2">FIVE ORIGINALS. ONE OPEN SHELF.</text>
+  <g fill="#f0eee5" font-family="monospace" font-size="15" letter-spacing="1">
+    <text x="80" y="535">CHRONOLOGY</text><text x="260" y="535">ATLAS BLITZ</text><text x="435" y="535">THE ARCHIVE</text>
+    <text x="625" y="535">METRO ARCHITECT</text><text x="850" y="535">EMPIRE LEDGER</text>
+  </g>
+  <text x="80" y="585" fill="#e7a36c" font-family="monospace" font-size="14" letter-spacing="3">NO DOWNLOADS  /  NO ACCOUNTS  /  JUST PLAY</text>
+</svg>
